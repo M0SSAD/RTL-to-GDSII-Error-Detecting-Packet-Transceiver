@@ -1,0 +1,77 @@
+m255
+K4
+z2
+!s11f vlog 2021.1 2021.01, Jan 19 2021
+13
+!s112 1.1
+!i10d 8192
+!i10e 25
+!i10f 100
+cModel Technology
+Z0 dD:/Mossad/Study/uni/ASIC/Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver
+vparity_generator
+Z1 !s110 1795628848
+!i10b 1
+!s100 JPG3]jMmK]Wk2Nk]<@Aaz2
+IbXOJUidHc_mnJL^XjHL?33
+R0
+w1795627420
+8.\TX\parity_generator.v
+F.\TX\parity_generator.v
+!i122 0
+L0 1 10
+Z2 VDg1SIo80bB@j0V0VzS_@n1
+Z3 OL;L;2021.1;73
+r1
+!s85 0
+31
+Z4 !s108 1795628848.000000
+!s107 .\TX\tx_top.v|.\TX\tx_fsm.v|.\TX\parity_generator.v|
+Z5 !s90 .\TX\parity_generator.v|.\TX\tx_fsm.v|.\TX\tx_top.v|
+!i113 0
+Z6 o-L mtiAvm -L mtiRnm -L mtiOvm -L mtiUvm -L mtiUPF -L infact
+Z7 tCvgOpt 0
+vtx_fsm
+R1
+!i10b 1
+!s100 04EfemkNBXoNk@fd1FNDR2
+IjM;JKXXcSE7f1<@XF4oF11
+R0
+w1795627259
+8.\TX\tx_fsm.v
+F.\TX\tx_fsm.v
+!i122 0
+L0 1 75
+R2
+R3
+r1
+!s85 0
+31
+R4
+Z8 !s107 .\TX\tx_top.v|.\TX\tx_fsm.v|.\TX\parity_generator.v|
+R5
+!i113 0
+R6
+R7
+vtx_top
+R1
+!i10b 1
+!s100 =33E>e=R?Rh:UDgFeocfO3
+IGRVT6:amj1BGllbOF85?^2
+R0
+w1795627815
+8.\TX\tx_top.v
+F.\TX\tx_top.v
+!i122 0
+L0 1 15
+R2
+R3
+r1
+!s85 0
+31
+R4
+R8
+R5
+!i113 0
+R6
+R7
