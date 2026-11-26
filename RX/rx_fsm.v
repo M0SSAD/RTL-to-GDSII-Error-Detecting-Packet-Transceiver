@@ -79,3 +79,5 @@ module rx_fsm(
         endcase
     end
 endmodule
+
+`default_nettype none
