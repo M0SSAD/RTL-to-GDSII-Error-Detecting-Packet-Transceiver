@@ -1,0 +1,13 @@
+MATCH    Clean_Zero               cw=0x0000 rx=0x000 v=1 e=0
+MATCH    Clean_2A5                cw=0x2A58 rx=0x2A5 v=1 e=0
+MATCH    Clean_555                cw=0x555D rx=0x555 v=1 e=0
+MATCH    Clean_7FF                cw=0x7FFF rx=0x7FF v=1 e=0
+MATCH    Payload_Equals_Header    cw=0x7EBE rx=0x7EB v=1 e=0
+MATCH    Payload_1bit_Parity0     cw=0x3C9C rx=0x3C9 v=0 e=1
+MATCH    Payload_1bit_Data0       cw=0x3C9C rx=0x3C8 v=0 e=1
+MATCH    Payload_1bit_Data10      cw=0x3C9C rx=0x7C9 v=0 e=1
+MATCH    Payload_2bit_Parity      cw=0x4D2E rx=0x4D2 v=0 e=1
+MATCH    Payload_2bit_Data        cw=0x4D2E rx=0x4D7 v=0 e=1
+MATCH    Payload_2bit_Mixed       cw=0x4D2E rx=0x6D2 v=0 e=1
+MATCH    Header_1bit_Error        cw=0x1234 rx=0x000 v=0 e=0
+Total: 12 MATCH, 0 MISMATCH
