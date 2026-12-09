@@ -1,0 +1,15 @@
+test_name,data_in,tx_codeword,err_mask,rx_data,rx_valid,rx_error
+Clean_Zero,0,0,0,0,1,0
+Clean_2A5,677,10840,0,677,1,0
+Clean_555,1365,21853,0,1365,1,0
+Clean_7FF,2047,32767,0,2047,1,0
+Payload_Equals_Header,2027,32446,0,2027,1,0
+Payload_1bit_Parity0,969,15516,1,969,0,1
+Payload_1bit_Data0,969,15516,16,968,0,1
+Payload_1bit_Data10,969,15516,16384,1993,0,1
+Payload_2bit_Parity,1234,19758,3,1234,0,1
+Payload_2bit_Data,1234,19758,80,1239,0,1
+Payload_2bit_Mixed,1234,19758,8196,1746,0,1
+Header_1bit_Error,291,4660,0,0,0,0
+Header_2bit_Error,291,4660,0,0,0,0
+Header_2bit_Parity,1716,27459,0,0,0,0
