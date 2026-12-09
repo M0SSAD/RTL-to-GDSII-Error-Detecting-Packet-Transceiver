@@ -1,6 +1,3 @@
-`include "rx_fsm.v"
-`include "parity_checker.v"
-
 module rx_top(
     input wire clk,
     input wire rst_n,
