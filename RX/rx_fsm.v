@@ -80,4 +80,4 @@ module rx_fsm(
     end
 endmodule
 
-`default_nettype none
+`default_nettype wire
