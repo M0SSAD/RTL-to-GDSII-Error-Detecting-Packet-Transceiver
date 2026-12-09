@@ -18,19 +18,14 @@ module top_tb;
     integer fail_cnt = 0;
     integer fd;
 
-    tx_top u_tx (
+    transceiver_top u_dut (
         .clk(clk),
         .rst_n(rst_n),
-        .data_in(data_in),
         .tx_start(tx_start),
-        .tx_busy(tx_busy),
-        .tx_link_out(tx_link_out)
-    );
-
-    rx_top u_rx (
-        .clk(clk),
-        .rst_n(rst_n),
+        .tx_data(data_in),
         .rx_link_in(rx_link_in),
+        .tx_busy(tx_busy),
+        .tx_link_out(tx_link_out),
         .rx_data(rx_data),
         .rx_valid(rx_valid),
         .rx_error(rx_error)
