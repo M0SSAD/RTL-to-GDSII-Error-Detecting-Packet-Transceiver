@@ -1,0 +1,31 @@
+****************************************
+Report : constraint
+	-all_violators
+	-path slack_only
+Design : transceiver_top
+Version: G-2012.06-SP2
+Date   : Sat Dec  8 09:07:06 2018
+****************************************
+
+
+
+
+
+
+   clock_tree_pulse_width
+
+                             Required        Actual
+   Pin                      pulse width    pulse width       Slack
+   -----------------------------------------------------------------
+   u_tx/tx_controller/clk_gate_data_input_reg/latch/CK (low)     0.83     0.73    -0.11 (VIOLATED)
+
+
+   max_fanout
+
+                             Required        Actual
+   Pin                        Fanout         Fanout          Slack
+   -----------------------------------------------------------------
+   clk                         16.00          24.00          -8.00  (VIOLATED)
+
+
+1

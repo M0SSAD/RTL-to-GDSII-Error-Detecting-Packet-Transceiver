@@ -1,0 +1,49 @@
+Information: Propagating switching activity (low effort zero delay simulation). (PWR-6)
+Warning: Design has unannotated primary inputs. (PWR-414)
+Warning: Design has unannotated sequential cell outputs. (PWR-415)
+ 
+****************************************
+Report : power
+        -hier
+        -analysis_effort low
+Design : transceiver_top
+Version: G-2012.06-ICC-SP2
+Date   : Sat Dec  8 08:56:38 2018
+****************************************
+
+
+Library(s) Used:
+
+    NangateOpenCellLibrary_ss0p95v125c (File: /home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db)
+
+
+Operating Conditions: slow   Library: NangateOpenCellLibrary_ss0p95v125c
+Wire Load Model Mode: top
+
+Design        Wire Load Model            Library
+------------------------------------------------
+transceiver_top        5K_hvratio_1_1    NangateOpenCellLibrary_ss0p95v125c
+
+
+Global Operating Voltage = 0.95 
+Power-specific unit information :
+    Voltage Units = 1V
+    Capacitance Units = 1.000000ff
+    Time Units = 1ns
+    Dynamic Power Units = 1uW    (derived from V,C,T units)
+    Leakage Power Units = 1nW
+
+
+--------------------------------------------------------------------------------
+                                       Switch   Int      Leak     Total
+Hierarchy                              Power    Power    Power    Power    %
+--------------------------------------------------------------------------------
+transceiver_top                          52.942  180.062 4.38e+03  237.380 100.0
+  u_tx (tx_top)                          34.321   65.976 1.96e+03  102.254  43.1
+    parity_gen (parity_generator)         4.901    8.924  436.693   14.261   6.0
+    tx_controller (tx_fsm)               29.420   57.052 1.52e+03   87.993  37.1
+      clk_gate_data_input_reg (SNPS_CLOCK_GATE_HIGH_tx_fsm)    3.844   13.634  142.813   17.622   7.4
+  u_rx (rx_top)                          15.630   96.125 2.24e+03  113.994  48.0
+    check (parity_checker)                6.024   10.794  535.403   17.354   7.3
+    fsm (rx_fsm)                          9.605   85.330 1.70e+03   96.640  40.7
+1

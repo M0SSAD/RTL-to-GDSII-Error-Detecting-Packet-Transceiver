@@ -1,0 +1,99 @@
+Turn off antenna since no rule is specified
+Cell Min-Routing-Layer = metal1
+Cell Max-Routing-Layer = metal6
+Warning: Ignore 2 top cell ports with no pins. (ZRT-027)
+Via on layer (via1) needs more than one tracks
+Warning: Layer metal1 pitch 0.140 may be too small: wire/via-down 0.140, wire/via-up 0.165. (ZRT-026)
+
+
+Start checking for open nets ... 
+
+Total number of nets = 215, of which 0 are not extracted
+Total number of open nets = 0, of which 0 are frozen
+
+Check 215 nets, 0 have Errors
+
+[CHECK OPEN NETS] Elapsed real time: 0:00:00 
+[CHECK OPEN NETS] Elapsed cpu  time: sys=0:00:00 usr=0:00:00 total=0:00:00
+[CHECK OPEN NETS] Stage (MB): Used    0  Alloctr    0  Proc    0 
+[CHECK OPEN NETS] Total (MB): Used   10  Alloctr   11  Proc  758 
+Printing options for 'set_route_zrt_common_options'
+
+Printing options for 'set_route_zrt_detail_options'
+
+
+Begin full DRC check ...
+
+Information: Using 1 threads for routing. (ZRT-444)
+Checked	1/1 Partitions, Violations =	0
+[DRC CHECK] Elapsed real time: 0:00:00 
+[DRC CHECK] Elapsed cpu  time: sys=0:00:00 usr=0:00:00 total=0:00:00
+[DRC CHECK] Stage (MB): Used    0  Alloctr    0  Proc    0 
+[DRC CHECK] Total (MB): Used   11  Alloctr   12  Proc  758 
+Warning: No antenna rules defined, Skip antenna analysis. (ZRT-309)
+
+DRC-SUMMARY:
+	@@@@@@@ TOTAL VIOLATIONS =	0
+
+
+Total Wire Length =                    1658 micron
+Total Number of Contacts =             1175
+Total Number of Wires =                1386
+Total Number of PtConns =              751
+Total Number of Routable Wires =       1386
+Total Routable Wire Length =           1631 micron
+	Layer     metal1 :         46 micron
+	Layer     metal2 :        735 micron
+	Layer     metal3 :        549 micron
+	Layer     metal4 :        233 micron
+	Layer     metal5 :         96 micron
+	Layer     metal6 :          0 micron
+	Layer     metal7 :          0 micron
+	Layer     metal8 :          0 micron
+	Layer     metal9 :          0 micron
+	Layer    metal10 :          0 micron
+	Via        VIA45 :         29
+	Via        VIA34 :        126
+	Via        VIA23 :        452
+	Via   VIA23(rot) :          3
+	Via        VIA12 :        147
+	Via   VIA12(rot) :        418
+
+ 
+Redundant via conversion report:
+--------------------------------
+
+  Total optimized via conversion rate =  0.00% (0 / 1175 vias)
+ 
+    Layer via1       =  0.00% (0      / 565     vias)
+        Un-optimized = 100.00% (565     vias)
+    Layer via2       =  0.00% (0      / 455     vias)
+        Un-optimized = 100.00% (455     vias)
+    Layer via3       =  0.00% (0      / 126     vias)
+        Un-optimized = 100.00% (126     vias)
+    Layer via4       =  0.00% (0      / 29      vias)
+        Un-optimized = 100.00% (29      vias)
+ 
+  Total double via conversion rate    =  0.00% (0 / 1175 vias)
+ 
+    Layer via1       =  0.00% (0      / 565     vias)
+    Layer via2       =  0.00% (0      / 455     vias)
+    Layer via3       =  0.00% (0      / 126     vias)
+    Layer via4       =  0.00% (0      / 29      vias)
+ 
+
+
+Verify Summary:
+
+Total number of nets = 215, of which 0 are not extracted
+Total number of open nets = 0, of which 0 are frozen
+Total number of excluded ports = 0 ports of 0 unplaced cells connected to 0 nets
+                                 0 ports without pins of 0 cells connected to 0 nets
+                                 0 ports of 0 cover cells connected to 0 non-pg nets
+Total number of DRCs = 0
+Total number of antenna violations = no antenna rules defined
+Total number of voltage-area violations = no voltage-areas defined
+Total number of tie to rail violations = not checked
+Total number of tie to rail directly violations = not checked
+
+1

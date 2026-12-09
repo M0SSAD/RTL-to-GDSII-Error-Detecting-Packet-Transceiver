@@ -1,0 +1,18 @@
+****************************************
+Report : timing
+	-path_type full
+	-delay_type max
+	-input_pins
+	-nets
+	-slack_lesser_than 0.00
+	-max_paths 10
+	-transition_time
+	-capacitance
+Design : transceiver_top
+Version: G-2012.06-SP2
+Date   : Sat Dec  8 09:07:08 2018
+****************************************
+
+No paths with slack less than 0.000000.
+
+1

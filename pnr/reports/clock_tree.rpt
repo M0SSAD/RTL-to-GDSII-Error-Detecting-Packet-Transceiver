@@ -1,0 +1,15 @@
+ 
+****************************************
+Report : clock tree
+Design : transceiver_top
+Version: G-2012.06-ICC-SP2
+Date   : Sat Dec  8 08:56:38 2018
+****************************************
+
+Information: Float pin scale factor for the 'max' operating condition of scenario 'default' is set to 1.000 (CTS-375)
+
+============= Clock Tree Summary ==============
+Clock                Sinks     CTBuffers ClkCells  Skew      LongestPath TotalDRC   BufferArea
+-----------------------------------------------------------------------------------------------
+clk                  38        4         5         0.0812    0.0819      0              5.0540
+1

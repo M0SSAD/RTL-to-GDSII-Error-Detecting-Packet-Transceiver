@@ -1,0 +1,257 @@
+
+                            Formality (R)
+                Version G-2012.06-SP2 -- Aug 23, 2012
+              Copyright (c) 1988-2018 by Synopsys, Inc.
+                         ALL RIGHTS RESERVED
+
+This program is proprietary and confidential information of Synopsys, Inc.
+and may be used and disclosed only as authorized in a license agreement
+controlling such use and disclosure.
+
+  ** Highlights of Formality 2012.06 **
+   - Faster runtime for RTL-to-gate verifications
+   - GUI enhancements: Loop Highlighting; Viewing Arbitrary Cones
+   - New UPF features: report_upf; load_upf into a black-box
+
+   * Please refer to the Formality Release Notes for details and additional enhancements
+
+
+Build: 2415091
+Hostname: localhost.localdomain (RHEL64)
+Current time: Sat Dec  8 09:07:19 2018
+
+Loading db file '/usr/synopsys/Formality/libraries/syn/gtech.db'
+# ==============================================================================
+# post_fm_verify.tcl — Post-Layout Formality Verification (RTL vs PnR Netlist)
+# NOTE: Ensure VM network interface (eth0) is connected before running Formality.
+# ==============================================================================
+source [file join [file dirname [info script]] common_pnr_setup.tcl]
+set RPT_DIR     [file join $PNR_DIR reports]
+/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/pnr/reports
+set PNR_NETLIST [file join $PNR_DIR output ${DESIGN_NAME}_pnr.v]
+/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/pnr/output/transceiver_top_pnr.v
+if {![file exists $PNR_NETLIST]} {
+    puts "ERROR: Post-layout netlist not found: $PNR_NETLIST"
+    exit 1
+}
+set synopsys_auto_setup true
+true
+if {[file exists $SYN_SVF]} {
+    set_svf $SYN_SVF
+}
+SVF set to '/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/syn/netlist/transceiver_top_min_power.svf'.
+1
+# Reference design (golden RTL)
+read_verilog -container r -libname WORK $RTL_FILES
+Loading verilog file '/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/tx_top.v'
+Initializing DesignWare ...
+Initialization Complete
+Loading verilog file '/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/parity_generator.v'
+Loading verilog file '/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/tx_fsm.v'
+Loading verilog file '/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/RX/parity_checker.v'
+Loading verilog file '/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/RX/rx_fsm.v'
+Loading verilog file '/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/RX/rx_top.v'
+Loading verilog file '/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/top/transceiver_top.v'
+Current container set to 'r'
+1
+set_top r:/WORK/$DESIGN_NAME
+Setting top design to 'r:/WORK/transceiver_top'
+Status:   Elaborating design transceiver_top   ...  
+Status:   Elaborating design parity_generator   ...  
+Status:   Elaborating design tx_fsm   ...  
+Status:   Elaborating design rx_top   ...  
+Status:   Elaborating design parity_checker   ...  
+Status:   Elaborating design rx_fsm   ...  
+Status:  Implementing inferred operators...
+Top design successfully set to 'r:/WORK/transceiver_top'
+Reference design set to 'r:/WORK/transceiver_top'
+1
+# Implementation design (post-layout routed netlist + Nangate 45nm .db)
+read_db -technology_library [list $LIB_SLOW_DB]
+Loading db file '/home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db'
+1
+read_verilog -container i -libname WORK $PNR_NETLIST
+Loading verilog file '/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/pnr/output/transceiver_top_pnr.v'
+Current container set to 'i'
+1
+set_top i:/WORK/$DESIGN_NAME
+Setting top design to 'i:/WORK/transceiver_top'
+Status:  Implementing inferred operators...
+
+************ Library Checking Summary ************
+Warning:  118 unlinked power cell(s) with no power down functions on outputs.
+Warning:  29 unlinked power cell(s) with no power down function on an ff or latch.
+        Use 'report_libraries -defects all' for more details.
+**************************************************
+
+Top design successfully set to 'i:/WORK/transceiver_top'
+Implementation design set to 'i:/WORK/transceiver_top'
+1
+# Match and verify
+match
+Reference design is 'r:/WORK/transceiver_top'
+Implementation design is 'i:/WORK/transceiver_top'
+Status:  Checking designs...
+Status:  Building verification models...
+Status:  Processing Guide Commands...
+Status:  Generating datapath components ...
+Status:  Qualifying datapath components ...
+Status:  Datapath qualification complete.
+
+***************************** Guidance Summary *****************************
+                                         Status
+Command                 Accepted   Rejected  Unsupported  Unprocessed  Total
+----------------------------------------------------------------------------
+change_names        :          2          0          0          0          2
+environment         :          6          0          0          0          6
+instance_map        :          6          0          0          0          6
+inv_push            :          5          0          0          0          5
+mark                :          4          0          0          0          4
+
+SVF files read:
+  /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/syn/netlist/transceiver_top_min_power.svf
+
+SVF files produced:
+  formality_svf/
+    svf.txt
+****************************************************************************
+
+Status:  Matching...
+    
+*********************************** Matching Results ***********************************    
+ 67 Compare points matched by name    
+ 0 Compare points matched by signature analysis    
+ 0 Compare points matched by topology    
+ 29 Matched primary inputs, black-box outputs    
+ 0(1) Unmatched reference(implementation) compare points    
+ 0(0) Unmatched reference(implementation) primary inputs, black-box outputs    
+ 0(4) Unmatched reference(implementation) unread points    
+----------------------------------------------------------------------------------------    
+Unmatched Objects                                                        REF        IMPL    
+----------------------------------------------------------------------------------------    
+ Registers                                                                 0           1    
+   Clock-gate LAT                                                          0           1    
+****************************************************************************************
+
+1
+report_matched_points   > [file join $RPT_DIR post_fm_matched.rpt]
+report_unmatched_points > [file join $RPT_DIR post_fm_unmatched.rpt]
+set status [verify]
+Reference design is 'r:/WORK/transceiver_top'
+Implementation design is 'i:/WORK/transceiver_top'
+    
+*********************************** Matching Results ***********************************    
+ 67 Compare points matched by name    
+ 0 Compare points matched by signature analysis    
+ 0 Compare points matched by topology    
+ 29 Matched primary inputs, black-box outputs    
+ 0(1) Unmatched reference(implementation) compare points    
+ 0(0) Unmatched reference(implementation) primary inputs, black-box outputs    
+ 0(4) Unmatched reference(implementation) unread points    
+----------------------------------------------------------------------------------------    
+Unmatched Objects                                                        REF        IMPL    
+----------------------------------------------------------------------------------------    
+ Registers                                                                 0           1    
+   Clock-gate LAT                                                          0           1    
+****************************************************************************************
+
+Status:  Verifying...
+
+***************************** Synopsys Auto Setup Summary ******************************
+
+!!! Synopsys Auto Setup Mode was enabled. !!!
+!!! Verification results are valid assuming the following setup constraints: !!!
+
+### RTL Interpretation Setup
+   set hdlin_ignore_parallel_case false
+   set hdlin_ignore_full_case false
+   set hdlin_error_on_mismatch_message false
+   set hdlin_ignore_embedded_configuration true
+
+### Test Logic Setup
+   set verification_verify_directly_undriven_output false
+   For details see report_dont_verify_points and report_constants
+
+### Clock Gating Setup
+   set verification_clock_gate_hold_mode Low
+
+
+For further details on Synopsys Auto Setup Mode: Type man synopsys_auto_setup
+****************************************************************************************
+
+
+********************************* Verification Results *********************************
+Verification SUCCEEDED
+   ATTENTION: synopsys_auto_setup mode was enabled.
+              See Synopsys Auto Setup Summary for details.
+----------------------------------------------------------
+ Reference design: r:/WORK/transceiver_top
+ Implementation design: i:/WORK/transceiver_top
+ 67 Passing compare points
+----------------------------------------------------------------------------------------
+Matched Compare Points     BBPin    Loop   BBNet     Cut    Port     DFF     LAT   TOTAL
+----------------------------------------------------------------------------------------
+Passing (equivalent)           0       0       0       0      29      38       0      67
+Failing (not equivalent)       0       0       0       0       0       0       0       0
+****************************************************************************************
+1
+report_status         > [file join $RPT_DIR post_fm_status.rpt]
+report_passing_points > [file join $RPT_DIR post_fm_passing_points.rpt]
+report_failing_points > [file join $RPT_DIR post_fm_failing_points.rpt]
+if {$status} {
+    puts "POST-LAYOUT FORMALITY VERIFICATION SUCCEEDED"
+} else {
+    puts "POST-LAYOUT FORMALITY VERIFICATION FAILED - check $RPT_DIR/post_fm_failing_points.rpt"
+    exit 1
+}
+POST-LAYOUT FORMALITY VERIFICATION SUCCEEDED
+exit
+Information: Defining new variable 'SYN_SVF'. (CMD-041)
+Information: Defining new variable 'MW_REF_LIB'. (CMD-041)
+Information: Defining new variable 'OPCOND_FAST'. (CMD-041)
+Information: Defining new variable 'CALIBRE_DRC_RUL'. (CMD-041)
+Information: Defining new variable 'TLUP_MAP'. (CMD-041)
+Information: Defining new variable 'MW_DESIGN_LIB'. (CMD-041)
+Information: Defining new variable 'SYN_MODE'. (CMD-041)
+Information: Defining new variable 'TLUP_MAX'. (CMD-041)
+Information: Defining new variable 'dir_name'. (CMD-041)
+Information: Defining new variable 'VM_PDK_DIR'. (CMD-041)
+Information: Defining new variable 'PDK_DIR'. (CMD-041)
+Information: Defining new variable 'PNR_DIR'. (CMD-041)
+Information: Defining new variable 'CORE_UTIL'. (CMD-041)
+Information: Defining new variable 'status'. (CMD-041)
+Information: Defining new variable 'CALIBRE_LVS_RUL'. (CMD-041)
+Information: Defining new variable 'SYN_SDC'. (CMD-041)
+Information: Defining new variable 'GDS_MAP'. (CMD-041)
+Information: Defining new variable 'LIB_TYP_NAME'. (CMD-041)
+Information: Defining new variable 'TLUP_MIN'. (CMD-041)
+Information: Defining new variable 'LIB_FAST_DB'. (CMD-041)
+Information: Defining new variable 'VERILOG_LIB'. (CMD-041)
+Information: Defining new variable 'CALIBRE_LAYER_INC'. (CMD-041)
+Information: Defining new variable 'RTL_FILES'. (CMD-041)
+Information: Defining new variable 'OPCOND_SLOW'. (CMD-041)
+Information: Defining new variable 'LOCAL_PDK_DIR'. (CMD-041)
+Information: Defining new variable 'DESIGN_NAME'. (CMD-041)
+Information: Defining new variable 'STDCELL_GDS'. (CMD-041)
+Information: Defining new variable 'LIB_SLOW_NAME'. (CMD-041)
+Information: Defining new variable 'PROJ_ROOT'. (CMD-041)
+Information: Defining new variable 'NLDM_DIR'. (CMD-041)
+Information: Defining new variable 'TECH_FILE'. (CMD-041)
+Information: Defining new variable 'SYN_NETLIST'. (CMD-041)
+Information: Defining new variable 'OPCOND_TYP'. (CMD-041)
+Information: Defining new variable 'STDCELL_SPI'. (CMD-041)
+Information: Defining new variable 'SCRIPT_DIR'. (CMD-041)
+Information: Defining new variable 'RPT_DIR'. (CMD-041)
+Information: Defining new variable 'LIB_TYP_DB'. (CMD-041)
+Information: Defining new variable 'PNR_NETLIST'. (CMD-041)
+Information: Defining new variable 'SYN_DIR'. (CMD-041)
+Information: Defining new variable 'LIB_FAST_NAME'. (CMD-041)
+Information: Defining new variable 'hdlin_infer_enumerated_types'. (CMD-041)
+Information: Defining new variable 'LIB_SLOW_DB'. (CMD-041)
+
+Maximum memory usage for this session: 268544 KB
+CPU usage for this session: 5.92 seconds
+Current time: Sat Dec  8 09:07:22 2018
+Elapsed time: 3 seconds
+
+Thank you for using Formality (R)!
