@@ -1,0 +1,5 @@
+Corner     SetupWNS(ns)   HoldWNS(ns)    Violations    
+------------------------------------------------------
+slow       0.0102         0.2025         PASS          
+typical    0.5462         0.0990         PASS          
+fast       0.6432         0.0472         PASS          

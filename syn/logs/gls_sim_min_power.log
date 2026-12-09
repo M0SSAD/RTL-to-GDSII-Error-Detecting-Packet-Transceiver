@@ -1,0 +1,12 @@
+Command: ./logs/simv_gls_min_power -l logs/gls_sim_min_power.log
+Chronologic VCS simulator copyright 1991-2013
+Contains Synopsys proprietary information.
+Compiler version H-2013.06; Runtime version H-2013.06;  Dec  8 06:14 2018
+Doing SDF annotation ...... Done
+GLS TB: PASS=28 FAIL=0
+$finish called from file "../tb/gls_tb.v", line 153.
+$finish at simulation time               595000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 595000 ps
+CPU Time:      4.250 seconds;       Data structure size:   0.1Mb
+Sat Dec  8 06:14:49 2018

@@ -1,0 +1,2492 @@
+
+                      Design Compiler Graphical
+                            DC Ultra (TM)
+                             DFTMAX (TM)
+                         Power Compiler (TM)
+                           DesignWare (R)
+                           DC Expert (TM)
+                         Design Vision (TM)
+                          HDL Compiler (TM)
+                         VHDL Compiler (TM)
+                            DFT Compiler
+                        Library Compiler (TM)
+                         Design Compiler(R)
+
+          Version G-2012.06-SP2 for RHEL64 -- Aug 31, 2012
+               Copyright (c) 1988-2012 Synopsys, Inc.
+
+This software and the associated documentation are confidential and 
+proprietary to Synopsys, Inc. Your use or disclosure of this software 
+is subject to the terms and conditions of a written license agreement 
+between you, or your company, and Synopsys, Inc.
+
+Initializing...
+# ==============================================================================
+# find_max_freq.tcl — Automated Clock Period Sweep in Design Compiler
+# Sweeps candidate clock periods to find achievable f_max under slow corner.
+# Output: syn/reports/max_freq_sweep.txt
+# ==============================================================================
+source [file join [file dirname [info script]] common_setup.tcl]
+foreach db_path [list $LIB_SLOW_DB $LIB_FAST_DB] {
+    if {![file exists $db_path]} {
+        puts "ERROR: Library file not found: $db_path"
+        exit 1
+    }
+}
+set_app_var search_path    [list . $SYN_DIR $PROJ_ROOT $NLDM_DIR]
+. /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/syn /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver /home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM
+set_app_var target_library [list $LIB_SLOW_DB]
+/home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db
+set_app_var link_library   [list * $LIB_SLOW_DB $LIB_FAST_DB dw_foundation.sldb]
+* /home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db /home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ff1p25v0c.db dw_foundation.sldb
+set_min_library $LIB_SLOW_DB -min_version $LIB_FAST_DB
+Loading db file '/home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db'
+Loading db file '/home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ff1p25v0c.db'
+1
+define_design_lib WORK -path [file join $SYN_DIR work sweep]
+1
+set PERIOD_LIST {1.50 1.45 1.40 1.35 1.30 1.25 1.20}
+1.50 1.45 1.40 1.35 1.30 1.25 1.20
+set SWEEP_RPT   [file join $SYN_DIR reports max_freq_sweep.txt]
+/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/syn/reports/max_freq_sweep.txt
+set fp [open $SWEEP_RPT w]
+file14
+set header [format "%-10s %-12s %-12s %-12s %-12s %-14s"     "Period(ns)" "Target(MHz)" "SetupWNS(ns)" "EffPeriod" "Fmax(MHz)" "Area(um^2)"]
+Period(ns) Target(MHz)  SetupWNS(ns) EffPeriod    Fmax(MHz)    Area(um^2)    
+puts $header
+Period(ns) Target(MHz)  SetupWNS(ns) EffPeriod    Fmax(MHz)    Area(um^2)    
+puts [string repeat "-" 76]
+----------------------------------------------------------------------------
+puts $fp $header
+puts $fp [string repeat "-" 76]
+foreach p $PERIOD_LIST {
+    remove_design -all
+    analyze -format verilog $RTL_FILES
+    elaborate $DESIGN_NAME
+    current_design $DESIGN_NAME
+    link
+    uniquify
+
+    set_operating_conditions         -max $OPCOND_SLOW -max_library $LIB_SLOW_NAME         -min $OPCOND_FAST -min_library $LIB_FAST_NAME
+
+    set CLK_PERIOD $p
+    source [file join $SYN_DIR scripts constraints.sdc]
+    set_fix_hold [get_clocks clk]
+
+    compile_ultra -no_autoungroup
+
+    set max_path [get_timing_paths -delay_type max -nworst 1]
+    set wns [get_attribute $max_path slack]
+    if {$wns eq "" || $wns eq "INFINITY"} {
+        set wns 0.0
+    }
+    set eff_period [expr {$p - $wns}]
+    set fmax_mhz   [expr {1000.0 / $eff_period}]
+    set target_mhz [expr {1000.0 / $p}]
+    set total_area 0.0; foreach_in_collection c [get_cells -hierarchical -filter "is_hierarchical == false"] { set a [get_attribute $c area]; if {$a ne ""} { set total_area [expr {$total_area + $a}] } }
+
+    set line [format "%-10.3f %-12.2f %-12.4f %-12.4f %-12.2f %-14.2f"         $p $target_mhz $wns $eff_period $fmax_mhz $total_area]
+    puts $line
+    puts $fp $line
+}
+Removing library 'NangateOpenCellLibrary_ss0p95v125c'
+Removing library 'NangateOpenCellLibrary_ff1p25v0c'
+Running PRESTO HDLC
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/parity_generator.v
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/tx_fsm.v
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/tx_top.v
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/RX/parity_checker.v
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/RX/rx_fsm.v
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/RX/rx_top.v
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/top/transceiver_top.v
+Presto compilation completed successfully.
+Loading db file '/home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db'
+Loading db file '/home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ff1p25v0c.db'
+Loading db file '/usr/synopsys/Design_Compiler/libraries/syn/dw_foundation.sldb'
+Loading db file '/usr/synopsys/Design_Compiler/libraries/syn/gtech.db'
+Loading db file '/usr/synopsys/Design_Compiler/libraries/syn/standard.sldb'
+  Loading link library 'NangateOpenCellLibrary_ss0p95v125c'
+  Loading link library 'NangateOpenCellLibrary_ff1p25v0c'
+  Loading link library 'gtech'
+Running PRESTO HDLC
+Presto compilation completed successfully.
+Elaborated 1 design.
+Current design is now 'transceiver_top'.
+Information: Building the design 'tx_top'. (HDL-193)
+Presto compilation completed successfully.
+Information: Building the design 'rx_top'. (HDL-193)
+Presto compilation completed successfully.
+Information: Building the design 'parity_generator'. (HDL-193)
+Presto compilation completed successfully.
+Information: Building the design 'tx_fsm'. (HDL-193)
+
+Statistics for case statements in always block at line 39 in file
+	'/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/tx_fsm.v'
+===============================================
+|           Line           |  full/ parallel  |
+===============================================
+|            43            |    auto/auto     |
+===============================================
+
+Inferred memory devices in process
+	in routine tx_fsm line 21 in file
+		'/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/tx_fsm.v'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|      state_reg      | Flip-flop |   2   |  Y  | N  | Y  | N  | N  | N  | N  |
+===============================================================================
+
+Inferred memory devices in process
+	in routine tx_fsm line 29 in file
+		'/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/tx_fsm.v'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|   data_input_reg    | Flip-flop |  11   |  Y  | N  | Y  | N  | N  | N  | N  |
+|  input_parity_reg   | Flip-flop |   4   |  Y  | N  | Y  | N  | N  | N  | N  |
+===============================================================================
+Presto compilation completed successfully.
+Information: Building the design 'parity_checker'. (HDL-193)
+Presto compilation completed successfully.
+Information: Building the design 'rx_fsm'. (HDL-193)
+
+Statistics for case statements in always block at line 34 in file
+	'/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/RX/rx_fsm.v'
+===============================================
+|           Line           |  full/ parallel  |
+===============================================
+|            40            |    auto/auto     |
+===============================================
+
+Inferred memory devices in process
+	in routine rx_fsm line 21 in file
+		'/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/RX/rx_fsm.v'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|        S_reg        | Flip-flop |   4   |  Y  | N  | Y  | N  | N  | N  | N  |
+|     data_in_reg     | Flip-flop |  15   |  Y  | N  | Y  | N  | N  | N  | N  |
+|       cs_reg        | Flip-flop |   2   |  Y  | N  | Y  | N  | N  | N  | N  |
+===============================================================================
+Presto compilation completed successfully.
+Current design is 'transceiver_top'.
+
+  Linking design 'transceiver_top'
+  Using the following designs and libraries:
+  --------------------------------------------------------------------------
+  * (7 designs)               /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/syn/transceiver_top.db, etc
+  NangateOpenCellLibrary_ss0p95v125c (library) /home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db
+  NangateOpenCellLibrary_ff1p25v0c (library) /home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ff1p25v0c.db
+  dw_foundation.sldb (library) /usr/synopsys/Design_Compiler/libraries/syn/dw_foundation.sldb
+
+Using operating conditions 'slow' found in library 'NangateOpenCellLibrary_ss0p95v125c'.
+Using operating conditions 'fast' found in library 'NangateOpenCellLibrary_ff1p25v0c'.
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Current design is 'transceiver_top'.
+Current design is 'transceiver_top'.
+Alib files are up-to-date.
+Information: Evaluating DesignWare library utilization. (UISN-27)
+
+============================================================================
+| DesignWare Building Block Library  |         Version         | Available |
+============================================================================
+| Basic DW Building Blocks           | G-2012.06-DWBB_201206.2 |     *     |
+| Licensed DW Building Blocks        | G-2012.06-DWBB_201206.2 |     *     |
+============================================================================
+
+Information: Sequential output inversion is enabled.  SVF file must be used for formal verification. (OPT-1208)
+
+Loaded alib file './alib-52/NangateOpenCellLibrary_ss0p95v125c.db.alib'
+
+  Beginning Pass 1 Mapping
+  ------------------------
+  Processing 'rx_fsm'
+  Processing 'tx_fsm'
+  Processing 'transceiver_top'
+  Processing 'parity_checker'
+  Processing 'parity_generator'
+  Processing 'rx_top'
+  Processing 'tx_top'
+Memory usage for J1 task 174 Mbytes -- main task 174 Mbytes.
+
+  Updating timing information
+Information: Updating design information... (UID-85)
+
+  Beginning Mapping Optimizations  (Ultra High effort)
+  -------------------------------
+  Mapping Optimization (Phase 1)
+
+   ELAPSED            WORST NEG TOTAL NEG  DESIGN                             MIN DELAY
+    TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT            COST   
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:00:05     369.7      0.21       3.9      24.5                                0.00
+    0:00:05     369.7      0.21       3.9      24.5                                0.00
+    0:00:05     369.7      0.21       3.9      24.5                                0.00
+    0:00:05     369.7      0.21       3.9      24.5                                0.00
+  Re-synthesis Optimization (Phase 1)
+  Re-synthesis Optimization (Phase 2)
+    0:00:05     394.2      0.17       3.5      24.4                                0.00
+  Global Optimization (Phase 1)
+  Global Optimization (Phase 2)
+  Global Optimization (Phase 3)
+  Global Optimization (Phase 4)
+  Global Optimization (Phase 5)
+  Global Optimization (Phase 6)
+  Global Optimization (Phase 7)
+  Global Optimization (Phase 8)
+  Global Optimization (Phase 9)
+  Global Optimization (Phase 10)
+  Global Optimization (Phase 11)
+  Global Optimization (Phase 12)
+  Global Optimization (Phase 13)
+  Global Optimization (Phase 14)
+  Global Optimization (Phase 15)
+  Global Optimization (Phase 16)
+  Global Optimization (Phase 17)
+  Global Optimization (Phase 18)
+  Global Optimization (Phase 19)
+  Global Optimization (Phase 20)
+  Global Optimization (Phase 21)
+  Global Optimization (Phase 22)
+  Global Optimization (Phase 23)
+  Global Optimization (Phase 24)
+  Global Optimization (Phase 25)
+  Global Optimization (Phase 26)
+  Global Optimization (Phase 27)
+  Global Optimization (Phase 28)
+  Global Optimization (Phase 29)
+    0:00:06     378.5      0.12       2.0      23.4                                0.00
+
+
+
+  Beginning Delay Optimization Phase
+  ----------------------------------
+
+   ELAPSED            WORST NEG TOTAL NEG  DESIGN                             MIN DELAY
+    TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT            COST   
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:00:06     378.5      0.12       2.0      23.4                                0.00
+    0:00:06     377.2      0.10       1.2      23.4                                0.00
+    0:00:07     408.0      0.07       0.4      22.0                                0.00
+    0:00:07     408.0      0.07       0.4      22.0                                0.00
+    0:00:07     407.0      0.05       0.4      22.0                                0.00
+    0:00:07     407.0      0.05       0.4      22.0                                0.00
+    0:00:07     409.4      0.04       0.3      22.0                                0.00
+    0:00:07     409.4      0.04       0.3      22.0                                0.00
+    0:00:08     409.4      0.03       0.3      22.0                                0.00
+    0:00:08     409.4      0.03       0.3      22.0                                0.00
+    0:00:08     409.4      0.03       0.3      22.0                                0.00
+    0:00:08     409.4      0.03       0.3      22.0                                0.00
+    0:00:08     410.4      0.02       0.1      22.0                                0.00
+
+  Beginning Delay Optimization
+  ----------------------------
+    0:00:08     410.4      0.02       0.1      22.0                                0.00
+    0:00:09     416.0      0.00       0.0      22.0                                0.00
+    0:00:09     416.0      0.00       0.0      22.0                                0.00
+    0:00:09     416.0      0.00       0.0      22.0                                0.00
+    0:00:09     416.0      0.00       0.0      22.0                                0.00
+    0:00:09     416.0      0.00       0.0      22.0                                0.00
+    0:00:09     416.0      0.00       0.0      22.0                                0.00
+    0:00:09     416.0      0.00       0.0      22.0                                0.00
+    0:00:09     416.0      0.00       0.0      22.0                                0.00
+    0:00:09     416.0      0.00       0.0      22.0                                0.00
+    0:00:09     416.0      0.00       0.0      22.0                                0.00
+    0:00:09     416.0      0.00       0.0      22.0                                0.00
+
+
+  Beginning Design Rule Fixing  (max_fanout)
+  ----------------------------
+
+   ELAPSED            WORST NEG TOTAL NEG  DESIGN                             MIN DELAY
+    TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT            COST   
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:00:09     416.0      0.00       0.0      22.0                                0.00
+    0:00:09     416.0      0.00       0.0      22.0                                0.00
+  Global Optimization (Phase 30)
+  Global Optimization (Phase 31)
+  Global Optimization (Phase 32)
+    0:00:09     416.0      0.00       0.0      22.0                                0.00
+    0:00:09     414.4      0.05       0.0      22.0                                0.00
+    0:00:09     396.1      0.04       0.0      22.0                                0.00
+    0:00:09     396.1      0.04       0.0      22.0                                0.00
+    0:00:11     397.9      0.00       0.0      22.0                                0.00
+    0:00:11     397.9      0.00       0.0      22.0                                0.00
+
+   ELAPSED            WORST NEG TOTAL NEG  DESIGN                             MIN DELAY
+    TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT            COST   
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:00:11     397.9      0.00       0.0      22.0                                0.00
+    0:00:11     390.5      0.00       0.0      22.0                                0.00
+
+
+  Beginning Area-Recovery Phase  (max_area 0)
+  -----------------------------
+
+   ELAPSED            WORST NEG TOTAL NEG  DESIGN                             MIN DELAY
+    TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT            COST   
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:00:11     390.5      0.00       0.0      22.0                                0.00
+    0:00:11     390.5      0.00       0.0      22.0                                0.00
+  Global Optimization (Phase 33)
+  Global Optimization (Phase 34)
+  Global Optimization (Phase 35)
+  Global Optimization (Phase 36)
+    0:00:11     388.4      0.00       0.0      22.0                                0.00
+    0:00:12     388.4      0.00       0.0      22.0                                0.00
+  Global Optimization (Phase 37)
+  Global Optimization (Phase 38)
+  Global Optimization (Phase 39)
+  Global Optimization (Phase 40)
+  Global Optimization (Phase 41)
+  Global Optimization (Phase 42)
+  Global Optimization (Phase 43)
+  Global Optimization (Phase 44)
+  Global Optimization (Phase 45)
+  Global Optimization (Phase 46)
+  Global Optimization (Phase 47)
+  Global Optimization (Phase 48)
+  Global Optimization (Phase 49)
+  Global Optimization (Phase 50)
+  Global Optimization (Phase 51)
+    0:00:12     378.3      0.00       0.0      22.0                                0.00
+    0:00:12     378.3      0.00       0.0      22.0                                0.00
+    0:00:12     378.3      0.00       0.0      22.0                                0.00
+    0:00:12     378.3      0.00       0.0      22.0                                0.00
+    0:00:12     378.3      0.00       0.0      22.0                                0.00
+    0:00:12     378.3      0.00       0.0      22.0                                0.00
+    0:00:12     378.3      0.00       0.0      22.0                                0.00
+    0:00:12     378.3      0.00       0.0      22.0                                0.00
+    0:00:12     378.3      0.00       0.0      22.0                                0.00
+    0:00:12     378.3      0.00       0.0      22.0                                0.00
+    0:00:12     378.3      0.00       0.0      22.0                                0.00
+    0:00:12     378.3      0.00       0.0      22.0                                0.00
+    0:00:12     378.3      0.00       0.0      22.0                                0.00
+    0:00:12     378.3      0.00       0.0      22.0                                0.00
+    0:00:12     378.3      0.00       0.0      22.0                                0.00
+    0:00:12     378.3      0.00       0.0      22.0                                0.00
+    0:00:12     378.3      0.00       0.0      22.0                                0.00
+    0:00:12     378.3      0.00       0.0      22.0                                0.00
+    0:00:12     378.3      0.00       0.0      22.0                                0.00
+    0:00:12     378.3      0.00       0.0      22.0                                0.00
+    0:00:12     378.3      0.00       0.0      22.0                                0.00
+Loading db file '/home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db'
+Loading db file '/home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ff1p25v0c.db'
+
+  Optimization Complete
+  ---------------------
+Information: Updating design information... (UID-85)
+1.500      666.67       0.0027       1.4973       667.88       378.25        
+Removing design 'rx_fsm'
+Removing design 'tx_fsm'
+Removing design 'transceiver_top'
+Removing design 'parity_checker'
+Removing design 'parity_generator'
+Removing design 'rx_top'
+Removing design 'tx_top'
+Removing library 'NangateOpenCellLibrary_ss0p95v125c'
+Removing library 'NangateOpenCellLibrary_ff1p25v0c'
+Removing library 'gtech'
+Removing library 'standard.sldb'
+Removing library 'dw_foundation.sldb'
+Running PRESTO HDLC
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/parity_generator.v
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/tx_fsm.v
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/tx_top.v
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/RX/parity_checker.v
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/RX/rx_fsm.v
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/RX/rx_top.v
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/top/transceiver_top.v
+Presto compilation completed successfully.
+Loading db file '/home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db'
+Loading db file '/home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ff1p25v0c.db'
+Loading db file '/usr/synopsys/Design_Compiler/libraries/syn/dw_foundation.sldb'
+Loading db file '/usr/synopsys/Design_Compiler/libraries/syn/gtech.db'
+Loading db file '/usr/synopsys/Design_Compiler/libraries/syn/standard.sldb'
+  Loading link library 'NangateOpenCellLibrary_ss0p95v125c'
+  Loading link library 'NangateOpenCellLibrary_ff1p25v0c'
+  Loading link library 'gtech'
+Running PRESTO HDLC
+Presto compilation completed successfully.
+Elaborated 1 design.
+Current design is now 'transceiver_top'.
+Information: Building the design 'tx_top'. (HDL-193)
+Presto compilation completed successfully.
+Information: Building the design 'rx_top'. (HDL-193)
+Presto compilation completed successfully.
+Information: Building the design 'parity_generator'. (HDL-193)
+Presto compilation completed successfully.
+Information: Building the design 'tx_fsm'. (HDL-193)
+
+Statistics for case statements in always block at line 39 in file
+	'/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/tx_fsm.v'
+===============================================
+|           Line           |  full/ parallel  |
+===============================================
+|            43            |    auto/auto     |
+===============================================
+
+Inferred memory devices in process
+	in routine tx_fsm line 21 in file
+		'/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/tx_fsm.v'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|      state_reg      | Flip-flop |   2   |  Y  | N  | Y  | N  | N  | N  | N  |
+===============================================================================
+
+Inferred memory devices in process
+	in routine tx_fsm line 29 in file
+		'/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/tx_fsm.v'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|   data_input_reg    | Flip-flop |  11   |  Y  | N  | Y  | N  | N  | N  | N  |
+|  input_parity_reg   | Flip-flop |   4   |  Y  | N  | Y  | N  | N  | N  | N  |
+===============================================================================
+Presto compilation completed successfully.
+Information: Building the design 'parity_checker'. (HDL-193)
+Presto compilation completed successfully.
+Information: Building the design 'rx_fsm'. (HDL-193)
+
+Statistics for case statements in always block at line 34 in file
+	'/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/RX/rx_fsm.v'
+===============================================
+|           Line           |  full/ parallel  |
+===============================================
+|            40            |    auto/auto     |
+===============================================
+
+Inferred memory devices in process
+	in routine rx_fsm line 21 in file
+		'/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/RX/rx_fsm.v'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|        S_reg        | Flip-flop |   4   |  Y  | N  | Y  | N  | N  | N  | N  |
+|     data_in_reg     | Flip-flop |  15   |  Y  | N  | Y  | N  | N  | N  | N  |
+|       cs_reg        | Flip-flop |   2   |  Y  | N  | Y  | N  | N  | N  | N  |
+===============================================================================
+Presto compilation completed successfully.
+Current design is 'transceiver_top'.
+
+  Linking design 'transceiver_top'
+  Using the following designs and libraries:
+  --------------------------------------------------------------------------
+  * (7 designs)               /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/syn/transceiver_top.db, etc
+  NangateOpenCellLibrary_ss0p95v125c (library) /home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db
+  NangateOpenCellLibrary_ff1p25v0c (library) /home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ff1p25v0c.db
+  dw_foundation.sldb (library) /usr/synopsys/Design_Compiler/libraries/syn/dw_foundation.sldb
+
+Using operating conditions 'slow' found in library 'NangateOpenCellLibrary_ss0p95v125c'.
+Using operating conditions 'fast' found in library 'NangateOpenCellLibrary_ff1p25v0c'.
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Current design is 'transceiver_top'.
+Current design is 'transceiver_top'.
+Alib files are up-to-date.
+Information: Sequential output inversion is enabled.  SVF file must be used for formal verification. (OPT-1208)
+
+Loaded alib file './alib-52/NangateOpenCellLibrary_ss0p95v125c.db.alib'
+
+  Beginning Pass 1 Mapping
+  ------------------------
+  Processing 'rx_fsm'
+  Processing 'tx_fsm'
+  Processing 'transceiver_top'
+  Processing 'parity_checker'
+  Processing 'parity_generator'
+  Processing 'rx_top'
+  Processing 'tx_top'
+Memory usage for J2 task 174 Mbytes -- main task 174 Mbytes.
+
+  Updating timing information
+Information: Updating design information... (UID-85)
+
+  Beginning Mapping Optimizations  (Ultra High effort)
+  -------------------------------
+  Mapping Optimization (Phase 1)
+
+   ELAPSED            WORST NEG TOTAL NEG  DESIGN                             MIN DELAY
+    TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT            COST   
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:00:05     369.7      0.25       5.2      24.5                                0.00
+    0:00:05     369.7      0.25       5.2      24.5                                0.00
+    0:00:05     369.7      0.25       5.2      24.5                                0.00
+    0:00:05     369.7      0.25       5.2      24.5                                0.00
+  Re-synthesis Optimization (Phase 1)
+  Re-synthesis Optimization (Phase 2)
+    0:00:05     394.2      0.21       4.8      24.4                                0.00
+  Global Optimization (Phase 1)
+  Global Optimization (Phase 2)
+  Global Optimization (Phase 3)
+  Global Optimization (Phase 4)
+  Global Optimization (Phase 5)
+  Global Optimization (Phase 6)
+  Global Optimization (Phase 7)
+  Global Optimization (Phase 8)
+  Global Optimization (Phase 9)
+  Global Optimization (Phase 10)
+  Global Optimization (Phase 11)
+  Global Optimization (Phase 12)
+  Global Optimization (Phase 13)
+  Global Optimization (Phase 14)
+  Global Optimization (Phase 15)
+  Global Optimization (Phase 16)
+  Global Optimization (Phase 17)
+  Global Optimization (Phase 18)
+  Global Optimization (Phase 19)
+  Global Optimization (Phase 20)
+  Global Optimization (Phase 21)
+  Global Optimization (Phase 22)
+  Global Optimization (Phase 23)
+  Global Optimization (Phase 24)
+  Global Optimization (Phase 25)
+  Global Optimization (Phase 26)
+  Global Optimization (Phase 27)
+  Global Optimization (Phase 28)
+  Global Optimization (Phase 29)
+    0:00:06     379.1      0.16       3.2      23.4                                0.00
+
+
+
+  Beginning Delay Optimization Phase
+  ----------------------------------
+
+   ELAPSED            WORST NEG TOTAL NEG  DESIGN                             MIN DELAY
+    TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT            COST   
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:00:06     379.1      0.16       3.2      23.4                                0.00
+    0:00:06     390.5      0.14       0.7      22.3                                0.00
+    0:00:07     421.9      0.09       0.4      22.0                                0.00
+    0:00:07     421.9      0.09       0.4      22.0                                0.00
+    0:00:07     420.3      0.09       0.4      22.0                                0.00
+    0:00:07     420.3      0.09       0.4      22.0                                0.00
+    0:00:08     422.7      0.08       0.4      22.0                                0.00
+    0:00:08     422.7      0.08       0.4      22.0                                0.00
+    0:00:08     422.7      0.07       0.4      22.0                                0.00
+    0:00:08     422.7      0.07       0.4      22.0                                0.00
+    0:00:08     422.7      0.07       0.4      22.0                                0.00
+    0:00:08     422.7      0.07       0.4      22.0                                0.00
+    0:00:09     423.2      0.06       0.3      22.0                                0.00
+
+  Beginning Delay Optimization
+  ----------------------------
+    0:00:09     423.2      0.06       0.3      22.0                                0.00
+    0:00:09     433.6      0.03       0.1      22.0                                0.00
+    0:00:09     433.6      0.03       0.1      22.0                                0.00
+    0:00:10     433.6      0.03       0.1      22.0                                0.00
+    0:00:10     433.6      0.03       0.1      22.0                                0.00
+    0:00:10     434.1      0.03       0.1      22.0                                0.00
+    0:00:10     434.1      0.03       0.1      22.0                                0.00
+    0:00:10     424.3      0.00       0.0      22.0                                0.00
+    0:00:10     424.3      0.00       0.0      22.0                                0.00
+    0:00:10     424.3      0.00       0.0      22.0                                0.00
+    0:00:10     424.3      0.00       0.0      22.0                                0.00
+    0:00:10     424.3      0.00       0.0      22.0                                0.00
+
+
+  Beginning Design Rule Fixing  (max_fanout)
+  ----------------------------
+
+   ELAPSED            WORST NEG TOTAL NEG  DESIGN                             MIN DELAY
+    TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT            COST   
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:00:10     424.3      0.00       0.0      22.0                                0.00
+    0:00:10     424.3      0.00       0.0      22.0                                0.00
+  Global Optimization (Phase 30)
+  Global Optimization (Phase 31)
+  Global Optimization (Phase 32)
+    0:00:10     424.3      0.00       0.0      22.0                                0.00
+    0:00:11     422.7      0.09       0.1      22.0                                0.00
+    0:00:11     392.6      0.08       0.1      22.0                                0.00
+    0:00:11     392.6      0.08       0.1      22.0                                0.00
+    0:00:13     393.7      0.00       0.0      22.0                                0.00
+    0:00:13     393.7      0.00       0.0      22.0                                0.00
+
+   ELAPSED            WORST NEG TOTAL NEG  DESIGN                             MIN DELAY
+    TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT            COST   
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:00:13     393.7      0.00       0.0      22.0                                0.00
+    0:00:13     384.1      0.00       0.0      22.0                                0.00
+
+
+  Beginning Area-Recovery Phase  (max_area 0)
+  -----------------------------
+
+   ELAPSED            WORST NEG TOTAL NEG  DESIGN                             MIN DELAY
+    TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT            COST   
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:00:13     384.1      0.00       0.0      22.0                                0.00
+    0:00:13     384.1      0.00       0.0      22.0                                0.00
+  Global Optimization (Phase 33)
+  Global Optimization (Phase 34)
+  Global Optimization (Phase 35)
+  Global Optimization (Phase 36)
+  Global Optimization (Phase 37)
+    0:00:13     381.2      0.00       0.0      22.0                                0.00
+    0:00:13     381.2      0.00       0.0      22.0                                0.00
+  Global Optimization (Phase 38)
+  Global Optimization (Phase 39)
+  Global Optimization (Phase 40)
+  Global Optimization (Phase 41)
+  Global Optimization (Phase 42)
+  Global Optimization (Phase 43)
+  Global Optimization (Phase 44)
+  Global Optimization (Phase 45)
+  Global Optimization (Phase 46)
+  Global Optimization (Phase 47)
+  Global Optimization (Phase 48)
+  Global Optimization (Phase 49)
+  Global Optimization (Phase 50)
+    0:00:13     378.0      0.00       0.0      22.0                                0.00
+    0:00:14     378.0      0.00       0.0      22.0                                0.00
+    0:00:14     378.0      0.00       0.0      22.0                                0.00
+    0:00:14     378.0      0.00       0.0      22.0                                0.00
+    0:00:14     378.0      0.00       0.0      22.0                                0.00
+    0:00:14     378.0      0.00       0.0      22.0                                0.00
+    0:00:14     378.0      0.00       0.0      22.0                                0.00
+    0:00:14     378.0      0.00       0.0      22.0                                0.00
+    0:00:14     378.0      0.00       0.0      22.0                                0.00
+    0:00:14     378.0      0.00       0.0      22.0                                0.00
+    0:00:14     378.0      0.00       0.0      22.0                                0.00
+    0:00:14     378.0      0.00       0.0      22.0                                0.00
+    0:00:14     378.0      0.00       0.0      22.0                                0.00
+    0:00:14     378.0      0.00       0.0      22.0                                0.00
+    0:00:14     378.0      0.00       0.0      22.0                                0.00
+    0:00:14     378.0      0.00       0.0      22.0                                0.00
+    0:00:14     378.0      0.00       0.0      22.0                                0.00
+    0:00:14     378.0      0.00       0.0      22.0                                0.00
+    0:00:14     378.0      0.00       0.0      22.0                                0.00
+    0:00:14     378.0      0.00       0.0      22.0                                0.00
+    0:00:14     378.0      0.00       0.0      22.0                                0.00
+Loading db file '/home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db'
+Loading db file '/home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ff1p25v0c.db'
+
+  Optimization Complete
+  ---------------------
+Information: Updating design information... (UID-85)
+1.450      689.66       0.0021       1.4479       690.67       377.99        
+Removing design 'rx_fsm'
+Removing design 'tx_fsm'
+Removing design 'transceiver_top'
+Removing design 'parity_checker'
+Removing design 'parity_generator'
+Removing design 'rx_top'
+Removing design 'tx_top'
+Removing library 'NangateOpenCellLibrary_ss0p95v125c'
+Removing library 'NangateOpenCellLibrary_ff1p25v0c'
+Removing library 'gtech'
+Removing library 'standard.sldb'
+Removing library 'dw_foundation.sldb'
+Running PRESTO HDLC
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/parity_generator.v
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/tx_fsm.v
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/tx_top.v
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/RX/parity_checker.v
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/RX/rx_fsm.v
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/RX/rx_top.v
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/top/transceiver_top.v
+Presto compilation completed successfully.
+Loading db file '/home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db'
+Loading db file '/home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ff1p25v0c.db'
+Loading db file '/usr/synopsys/Design_Compiler/libraries/syn/dw_foundation.sldb'
+Loading db file '/usr/synopsys/Design_Compiler/libraries/syn/gtech.db'
+Loading db file '/usr/synopsys/Design_Compiler/libraries/syn/standard.sldb'
+  Loading link library 'NangateOpenCellLibrary_ss0p95v125c'
+  Loading link library 'NangateOpenCellLibrary_ff1p25v0c'
+  Loading link library 'gtech'
+Running PRESTO HDLC
+Presto compilation completed successfully.
+Elaborated 1 design.
+Current design is now 'transceiver_top'.
+Information: Building the design 'tx_top'. (HDL-193)
+Presto compilation completed successfully.
+Information: Building the design 'rx_top'. (HDL-193)
+Presto compilation completed successfully.
+Information: Building the design 'parity_generator'. (HDL-193)
+Presto compilation completed successfully.
+Information: Building the design 'tx_fsm'. (HDL-193)
+
+Statistics for case statements in always block at line 39 in file
+	'/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/tx_fsm.v'
+===============================================
+|           Line           |  full/ parallel  |
+===============================================
+|            43            |    auto/auto     |
+===============================================
+
+Inferred memory devices in process
+	in routine tx_fsm line 21 in file
+		'/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/tx_fsm.v'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|      state_reg      | Flip-flop |   2   |  Y  | N  | Y  | N  | N  | N  | N  |
+===============================================================================
+
+Inferred memory devices in process
+	in routine tx_fsm line 29 in file
+		'/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/tx_fsm.v'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|   data_input_reg    | Flip-flop |  11   |  Y  | N  | Y  | N  | N  | N  | N  |
+|  input_parity_reg   | Flip-flop |   4   |  Y  | N  | Y  | N  | N  | N  | N  |
+===============================================================================
+Presto compilation completed successfully.
+Information: Building the design 'parity_checker'. (HDL-193)
+Presto compilation completed successfully.
+Information: Building the design 'rx_fsm'. (HDL-193)
+
+Statistics for case statements in always block at line 34 in file
+	'/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/RX/rx_fsm.v'
+===============================================
+|           Line           |  full/ parallel  |
+===============================================
+|            40            |    auto/auto     |
+===============================================
+
+Inferred memory devices in process
+	in routine rx_fsm line 21 in file
+		'/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/RX/rx_fsm.v'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|        S_reg        | Flip-flop |   4   |  Y  | N  | Y  | N  | N  | N  | N  |
+|     data_in_reg     | Flip-flop |  15   |  Y  | N  | Y  | N  | N  | N  | N  |
+|       cs_reg        | Flip-flop |   2   |  Y  | N  | Y  | N  | N  | N  | N  |
+===============================================================================
+Presto compilation completed successfully.
+Current design is 'transceiver_top'.
+
+  Linking design 'transceiver_top'
+  Using the following designs and libraries:
+  --------------------------------------------------------------------------
+  * (7 designs)               /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/syn/transceiver_top.db, etc
+  NangateOpenCellLibrary_ss0p95v125c (library) /home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db
+  NangateOpenCellLibrary_ff1p25v0c (library) /home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ff1p25v0c.db
+  dw_foundation.sldb (library) /usr/synopsys/Design_Compiler/libraries/syn/dw_foundation.sldb
+
+Using operating conditions 'slow' found in library 'NangateOpenCellLibrary_ss0p95v125c'.
+Using operating conditions 'fast' found in library 'NangateOpenCellLibrary_ff1p25v0c'.
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Current design is 'transceiver_top'.
+Current design is 'transceiver_top'.
+Alib files are up-to-date.
+Information: Sequential output inversion is enabled.  SVF file must be used for formal verification. (OPT-1208)
+
+Loaded alib file './alib-52/NangateOpenCellLibrary_ss0p95v125c.db.alib'
+
+  Beginning Pass 1 Mapping
+  ------------------------
+  Processing 'rx_fsm'
+  Processing 'tx_fsm'
+  Processing 'transceiver_top'
+  Processing 'parity_checker'
+  Processing 'parity_generator'
+  Processing 'rx_top'
+  Processing 'tx_top'
+Memory usage for J3 task 174 Mbytes -- main task 174 Mbytes.
+
+  Updating timing information
+Information: Updating design information... (UID-85)
+
+  Beginning Mapping Optimizations  (Ultra High effort)
+  -------------------------------
+  Mapping Optimization (Phase 1)
+
+   ELAPSED            WORST NEG TOTAL NEG  DESIGN                             MIN DELAY
+    TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT            COST   
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:00:05     369.7      0.29       6.5      24.5                                0.00
+    0:00:05     369.7      0.29       6.5      24.5                                0.00
+    0:00:05     369.7      0.29       6.5      24.5                                0.00
+    0:00:05     369.7      0.29       6.5      24.5                                0.00
+  Re-synthesis Optimization (Phase 1)
+  Re-synthesis Optimization (Phase 2)
+    0:00:05     394.2      0.25       6.1      24.4                                0.00
+  Global Optimization (Phase 1)
+  Global Optimization (Phase 2)
+  Global Optimization (Phase 3)
+  Global Optimization (Phase 4)
+  Global Optimization (Phase 5)
+  Global Optimization (Phase 6)
+  Global Optimization (Phase 7)
+  Global Optimization (Phase 8)
+  Global Optimization (Phase 9)
+  Global Optimization (Phase 10)
+  Global Optimization (Phase 11)
+  Global Optimization (Phase 12)
+  Global Optimization (Phase 13)
+  Global Optimization (Phase 14)
+  Global Optimization (Phase 15)
+  Global Optimization (Phase 16)
+  Global Optimization (Phase 17)
+  Global Optimization (Phase 18)
+  Global Optimization (Phase 19)
+  Global Optimization (Phase 20)
+  Global Optimization (Phase 21)
+  Global Optimization (Phase 22)
+  Global Optimization (Phase 23)
+  Global Optimization (Phase 24)
+  Global Optimization (Phase 25)
+  Global Optimization (Phase 26)
+  Global Optimization (Phase 27)
+  Global Optimization (Phase 28)
+  Global Optimization (Phase 29)
+    0:00:06     382.2      0.20       4.3      23.4                                0.00
+
+
+
+  Beginning Delay Optimization Phase
+  ----------------------------------
+
+   ELAPSED            WORST NEG TOTAL NEG  DESIGN                             MIN DELAY
+    TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT            COST   
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:00:06     382.2      0.20       4.3      23.4                                0.00
+    0:00:06     400.9      0.17       0.9      22.0                                0.00
+    0:00:08     416.3      0.08       0.3      22.0                                0.00
+    0:00:09     416.3      0.08       0.3      22.0                                0.00
+    0:00:09     416.3      0.08       0.3      22.0                                0.00
+    0:00:09     416.3      0.08       0.3      22.0                                0.00
+    0:00:09     416.3      0.08       0.3      22.0                                0.00
+    0:00:09     416.3      0.08       0.3      22.0                                0.00
+    0:00:09     416.3      0.08       0.3      22.0                                0.00
+    0:00:09     416.3      0.08       0.3      22.0                                0.00
+    0:00:09     416.3      0.08       0.3      22.0                                0.00
+    0:00:09     416.3      0.08       0.3      22.0                                0.00
+    0:00:10     417.6      0.07       0.2      22.0                                0.00
+
+  Beginning Delay Optimization
+  ----------------------------
+    0:00:10     417.6      0.07       0.2      22.0                                0.00
+    0:00:10     419.2      0.06       0.2      22.0                                0.00
+    0:00:10     419.2      0.06       0.2      22.0                                0.00
+    0:00:11     418.7      0.06       0.2      22.0                                0.00
+    0:00:11     418.7      0.06       0.2      22.0                                0.00
+    0:00:11     419.2      0.06       0.2      22.0                                0.00
+    0:00:11     419.2      0.06       0.2      22.0                                0.00
+    0:00:11     419.2      0.06       0.2      22.0                                0.00
+    0:00:11     419.2      0.06       0.2      22.0                                0.00
+    0:00:11     419.2      0.06       0.2      22.0                                0.00
+    0:00:11     419.2      0.06       0.2      22.0                                0.00
+    0:00:11     419.2      0.06       0.2      22.0                                0.00
+
+
+  Beginning Design Rule Fixing  (max_fanout)
+  ----------------------------
+
+   ELAPSED            WORST NEG TOTAL NEG  DESIGN                             MIN DELAY
+    TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT            COST   
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:00:11     419.2      0.06       0.2      22.0                                0.00
+    0:00:11     419.2      0.06       0.2      22.0                                0.00
+  Global Optimization (Phase 30)
+  Global Optimization (Phase 31)
+  Global Optimization (Phase 32)
+    0:00:12     419.2      0.06       0.2      22.0                                0.00
+    0:00:12     418.4      0.13       0.3      22.0                                0.00
+    0:00:12     396.1      0.12       0.4      22.0                                0.00
+    0:00:12     396.1      0.12       0.4      22.0                                0.00
+    0:00:14     398.2      0.06       0.2      22.0                                0.00
+    0:00:15     398.2      0.06       0.2      22.0                                0.00
+
+   ELAPSED            WORST NEG TOTAL NEG  DESIGN                             MIN DELAY
+    TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT            COST   
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:00:15     398.2      0.06       0.2      22.0                                0.00
+    0:00:15     399.3      0.06       0.3      22.0                                0.00
+
+
+  Beginning Area-Recovery Phase  (max_area 0)
+  -----------------------------
+
+   ELAPSED            WORST NEG TOTAL NEG  DESIGN                             MIN DELAY
+    TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT            COST   
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:00:16     399.3      0.06       0.3      22.0                                0.00
+    0:00:16     399.3      0.06       0.3      22.0                                0.00
+  Global Optimization (Phase 33)
+  Global Optimization (Phase 34)
+  Global Optimization (Phase 35)
+  Global Optimization (Phase 36)
+  Global Optimization (Phase 37)
+    0:00:16     397.7      0.06       0.3      22.0                                0.00
+    0:00:16     397.7      0.06       0.3      22.0                                0.00
+  Global Optimization (Phase 38)
+  Global Optimization (Phase 39)
+  Global Optimization (Phase 40)
+  Global Optimization (Phase 41)
+  Global Optimization (Phase 42)
+  Global Optimization (Phase 43)
+  Global Optimization (Phase 44)
+  Global Optimization (Phase 45)
+  Global Optimization (Phase 46)
+  Global Optimization (Phase 47)
+  Global Optimization (Phase 48)
+    0:00:16     396.6      0.06       0.3      22.0                                0.00
+    0:00:16     396.6      0.06       0.3      22.0                                0.00
+    0:00:16     396.6      0.06       0.3      22.0                                0.00
+    0:00:17     397.1      0.06       0.3      22.0                                0.00
+    0:00:18     402.2      0.03       0.2      22.0                                0.00
+    0:00:18     402.2      0.03       0.2      22.0                                0.00
+    0:00:18     402.2      0.03       0.2      22.0                                0.00
+    0:00:18     402.2      0.03       0.2      22.0                                0.00
+    0:00:19     402.2      0.03       0.2      22.0                                0.00
+    0:00:19     402.2      0.03       0.2      22.0                                0.00
+    0:00:19     404.3      0.03       0.1      22.0                                0.00
+    0:00:19     404.3      0.03       0.1      22.0                                0.00
+    0:00:20     404.3      0.03       0.1      22.0                                0.00
+    0:00:20     404.3      0.03       0.1      22.0                                0.00
+    0:00:20     404.3      0.03       0.1      22.0                                0.00
+    0:00:20     404.3      0.03       0.1      22.0                                0.00
+    0:00:20     404.3      0.03       0.1      22.0                                0.00
+    0:00:20     404.3      0.03       0.1      22.0                                0.00
+    0:00:20     404.3      0.03       0.1      22.0                                0.00
+    0:00:20     404.3      0.03       0.1      22.0                                0.00
+    0:00:21     404.3      0.03       0.1      22.0                                0.00
+Loading db file '/home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db'
+Loading db file '/home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ff1p25v0c.db'
+
+  Optimization Complete
+  ---------------------
+Information: Updating design information... (UID-85)
+1.400      714.29       -0.0318      1.4318       698.42       404.32        
+Removing design 'rx_fsm'
+Removing design 'tx_fsm'
+Removing design 'transceiver_top'
+Removing design 'parity_checker'
+Removing design 'parity_generator'
+Removing design 'rx_top'
+Removing design 'tx_top'
+Removing library 'NangateOpenCellLibrary_ss0p95v125c'
+Removing library 'NangateOpenCellLibrary_ff1p25v0c'
+Removing library 'gtech'
+Removing library 'standard.sldb'
+Removing library 'dw_foundation.sldb'
+Running PRESTO HDLC
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/parity_generator.v
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/tx_fsm.v
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/tx_top.v
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/RX/parity_checker.v
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/RX/rx_fsm.v
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/RX/rx_top.v
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/top/transceiver_top.v
+Presto compilation completed successfully.
+Loading db file '/home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db'
+Loading db file '/home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ff1p25v0c.db'
+Loading db file '/usr/synopsys/Design_Compiler/libraries/syn/dw_foundation.sldb'
+Loading db file '/usr/synopsys/Design_Compiler/libraries/syn/gtech.db'
+Loading db file '/usr/synopsys/Design_Compiler/libraries/syn/standard.sldb'
+  Loading link library 'NangateOpenCellLibrary_ss0p95v125c'
+  Loading link library 'NangateOpenCellLibrary_ff1p25v0c'
+  Loading link library 'gtech'
+Running PRESTO HDLC
+Presto compilation completed successfully.
+Elaborated 1 design.
+Current design is now 'transceiver_top'.
+Information: Building the design 'tx_top'. (HDL-193)
+Presto compilation completed successfully.
+Information: Building the design 'rx_top'. (HDL-193)
+Presto compilation completed successfully.
+Information: Building the design 'parity_generator'. (HDL-193)
+Presto compilation completed successfully.
+Information: Building the design 'tx_fsm'. (HDL-193)
+
+Statistics for case statements in always block at line 39 in file
+	'/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/tx_fsm.v'
+===============================================
+|           Line           |  full/ parallel  |
+===============================================
+|            43            |    auto/auto     |
+===============================================
+
+Inferred memory devices in process
+	in routine tx_fsm line 21 in file
+		'/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/tx_fsm.v'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|      state_reg      | Flip-flop |   2   |  Y  | N  | Y  | N  | N  | N  | N  |
+===============================================================================
+
+Inferred memory devices in process
+	in routine tx_fsm line 29 in file
+		'/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/tx_fsm.v'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|   data_input_reg    | Flip-flop |  11   |  Y  | N  | Y  | N  | N  | N  | N  |
+|  input_parity_reg   | Flip-flop |   4   |  Y  | N  | Y  | N  | N  | N  | N  |
+===============================================================================
+Presto compilation completed successfully.
+Information: Building the design 'parity_checker'. (HDL-193)
+Presto compilation completed successfully.
+Information: Building the design 'rx_fsm'. (HDL-193)
+
+Statistics for case statements in always block at line 34 in file
+	'/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/RX/rx_fsm.v'
+===============================================
+|           Line           |  full/ parallel  |
+===============================================
+|            40            |    auto/auto     |
+===============================================
+
+Inferred memory devices in process
+	in routine rx_fsm line 21 in file
+		'/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/RX/rx_fsm.v'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|        S_reg        | Flip-flop |   4   |  Y  | N  | Y  | N  | N  | N  | N  |
+|     data_in_reg     | Flip-flop |  15   |  Y  | N  | Y  | N  | N  | N  | N  |
+|       cs_reg        | Flip-flop |   2   |  Y  | N  | Y  | N  | N  | N  | N  |
+===============================================================================
+Presto compilation completed successfully.
+Current design is 'transceiver_top'.
+
+  Linking design 'transceiver_top'
+  Using the following designs and libraries:
+  --------------------------------------------------------------------------
+  * (7 designs)               /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/syn/transceiver_top.db, etc
+  NangateOpenCellLibrary_ss0p95v125c (library) /home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db
+  NangateOpenCellLibrary_ff1p25v0c (library) /home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ff1p25v0c.db
+  dw_foundation.sldb (library) /usr/synopsys/Design_Compiler/libraries/syn/dw_foundation.sldb
+
+Using operating conditions 'slow' found in library 'NangateOpenCellLibrary_ss0p95v125c'.
+Using operating conditions 'fast' found in library 'NangateOpenCellLibrary_ff1p25v0c'.
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Current design is 'transceiver_top'.
+Current design is 'transceiver_top'.
+Alib files are up-to-date.
+Information: Sequential output inversion is enabled.  SVF file must be used for formal verification. (OPT-1208)
+
+Loaded alib file './alib-52/NangateOpenCellLibrary_ss0p95v125c.db.alib'
+
+  Beginning Pass 1 Mapping
+  ------------------------
+  Processing 'rx_fsm'
+  Processing 'tx_fsm'
+  Processing 'transceiver_top'
+  Processing 'parity_checker'
+  Processing 'parity_generator'
+  Processing 'rx_top'
+  Processing 'tx_top'
+Memory usage for J4 task 174 Mbytes -- main task 174 Mbytes.
+
+  Updating timing information
+Information: Updating design information... (UID-85)
+
+  Beginning Mapping Optimizations  (Ultra High effort)
+  -------------------------------
+  Mapping Optimization (Phase 1)
+
+   ELAPSED            WORST NEG TOTAL NEG  DESIGN                             MIN DELAY
+    TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT            COST   
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:00:05     416.0      0.21       2.5      22.0                                0.00
+    0:00:06     416.0      0.21       2.5      22.0                                0.00
+    0:00:06     416.0      0.21       2.5      22.0                                0.00
+    0:00:06     416.0      0.21       2.5      22.0                                0.00
+  Re-synthesis Optimization (Phase 1)
+  Re-synthesis Optimization (Phase 2)
+    0:00:06     448.5      0.09       1.8      22.0                                0.00
+  Global Optimization (Phase 1)
+  Global Optimization (Phase 2)
+  Global Optimization (Phase 3)
+  Global Optimization (Phase 4)
+  Global Optimization (Phase 5)
+  Global Optimization (Phase 6)
+  Global Optimization (Phase 7)
+  Global Optimization (Phase 8)
+  Global Optimization (Phase 9)
+  Global Optimization (Phase 10)
+  Global Optimization (Phase 11)
+  Global Optimization (Phase 12)
+  Global Optimization (Phase 13)
+  Global Optimization (Phase 14)
+  Global Optimization (Phase 15)
+  Global Optimization (Phase 16)
+  Global Optimization (Phase 17)
+  Global Optimization (Phase 18)
+  Global Optimization (Phase 19)
+  Global Optimization (Phase 20)
+  Global Optimization (Phase 21)
+  Global Optimization (Phase 22)
+  Global Optimization (Phase 23)
+  Global Optimization (Phase 24)
+  Global Optimization (Phase 25)
+  Global Optimization (Phase 26)
+  Global Optimization (Phase 27)
+  Global Optimization (Phase 28)
+  Global Optimization (Phase 29)
+    0:00:07     396.1      0.07       1.5      22.0                                0.00
+
+
+
+  Beginning Delay Optimization Phase
+  ----------------------------------
+
+   ELAPSED            WORST NEG TOTAL NEG  DESIGN                             MIN DELAY
+    TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT            COST   
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:00:07     396.1      0.07       1.5      22.0                                0.00
+    0:00:07     396.9      0.05       0.8      22.0                                0.00
+    0:00:08     397.4      0.05       0.8      22.0                                0.00
+    0:00:08     397.4      0.05       0.8      22.0                                0.00
+    0:00:08     397.4      0.05       0.8      22.0                                0.00
+    0:00:08     397.4      0.05       0.8      22.0                                0.00
+    0:00:08     397.4      0.05       0.8      22.0                                0.00
+    0:00:08     397.4      0.05       0.8      22.0                                0.00
+    0:00:08     397.7      0.05       0.8      22.0                                0.00
+    0:00:08     397.7      0.05       0.8      22.0                                0.00
+    0:00:09     397.7      0.05       0.8      22.0                                0.00
+    0:00:09     397.7      0.05       0.8      22.0                                0.00
+    0:00:09     397.7      0.05       0.8      22.0                                0.00
+
+  Beginning Delay Optimization
+  ----------------------------
+    0:00:09     397.7      0.05       0.8      22.0                                0.00
+    0:00:09     397.7      0.05       0.8      22.0                                0.00
+    0:00:09     397.7      0.05       0.8      22.0                                0.00
+    0:00:09     397.7      0.05       0.8      22.0                                0.00
+    0:00:09     397.7      0.05       0.8      22.0                                0.00
+    0:00:09     397.7      0.05       0.8      22.0                                0.00
+    0:00:09     397.7      0.05       0.8      22.0                                0.00
+    0:00:09     397.7      0.05       0.8      22.0                                0.00
+    0:00:09     397.7      0.05       0.8      22.0                                0.00
+    0:00:10     397.7      0.05       0.8      22.0                                0.00
+    0:00:10     397.7      0.05       0.8      22.0                                0.00
+    0:00:10     397.7      0.05       0.8      22.0                                0.00
+
+
+  Beginning Design Rule Fixing  (max_fanout)
+  ----------------------------
+
+   ELAPSED            WORST NEG TOTAL NEG  DESIGN                             MIN DELAY
+    TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT            COST   
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:00:10     397.7      0.05       0.8      22.0                                0.00
+    0:00:10     397.7      0.05       0.8      22.0                                0.00
+  Global Optimization (Phase 30)
+  Global Optimization (Phase 31)
+  Global Optimization (Phase 32)
+    0:00:10     397.7      0.05       0.8      22.0                                0.00
+    0:00:10     397.7      0.05       0.8      22.0                                0.00
+    0:00:10     396.3      0.05       0.8      22.0                                0.00
+    0:00:10     396.3      0.05       0.8      22.0                                0.00
+    0:00:12     397.4      0.05       0.8      22.0                                0.00
+    0:00:13     397.4      0.05       0.8      22.0                                0.00
+
+   ELAPSED            WORST NEG TOTAL NEG  DESIGN                             MIN DELAY
+    TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT            COST   
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:00:13     397.4      0.05       0.8      22.0                                0.00
+    0:00:13     398.5      0.05       0.8      22.0                                0.00
+
+
+  Beginning Area-Recovery Phase  (max_area 0)
+  -----------------------------
+
+   ELAPSED            WORST NEG TOTAL NEG  DESIGN                             MIN DELAY
+    TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT            COST   
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:00:13     398.5      0.05       0.8      22.0                                0.00
+    0:00:13     398.5      0.05       0.8      22.0                                0.00
+  Global Optimization (Phase 33)
+  Global Optimization (Phase 34)
+  Global Optimization (Phase 35)
+  Global Optimization (Phase 36)
+    0:00:13     395.8      0.05       0.8      22.0                                0.00
+    0:00:13     395.8      0.05       0.8      22.0                                0.00
+  Global Optimization (Phase 37)
+  Global Optimization (Phase 38)
+  Global Optimization (Phase 39)
+  Global Optimization (Phase 40)
+  Global Optimization (Phase 41)
+  Global Optimization (Phase 42)
+  Global Optimization (Phase 43)
+  Global Optimization (Phase 44)
+  Global Optimization (Phase 45)
+  Global Optimization (Phase 46)
+  Global Optimization (Phase 47)
+    0:00:14     394.7      0.05       0.8      22.0                                0.00
+    0:00:14     394.7      0.05       0.8      22.0                                0.00
+    0:00:14     394.7      0.05       0.8      22.0                                0.00
+    0:00:14     394.7      0.05       0.8      22.0                                0.00
+    0:00:14     394.7      0.05       0.8      22.0                                0.00
+    0:00:15     394.7      0.05       0.8      22.0                                0.00
+    0:00:15     394.7      0.05       0.8      22.0                                0.00
+    0:00:15     394.7      0.05       0.8      22.0                                0.00
+    0:00:15     394.7      0.05       0.8      22.0                                0.00
+    0:00:15     394.7      0.05       0.8      22.0                                0.00
+    0:00:15     394.7      0.05       0.8      22.0                                0.00
+    0:00:15     394.7      0.05       0.8      22.0                                0.00
+    0:00:15     394.7      0.05       0.8      22.0                                0.00
+    0:00:15     394.7      0.05       0.8      22.0                                0.00
+    0:00:16     394.7      0.05       0.8      22.0                                0.00
+    0:00:16     394.7      0.05       0.8      22.0                                0.00
+    0:00:16     394.7      0.05       0.8      22.0                                0.00
+    0:00:16     394.7      0.05       0.8      22.0                                0.00
+    0:00:16     394.7      0.05       0.8      22.0                                0.00
+    0:00:16     394.7      0.05       0.8      22.0                                0.00
+    0:00:16     394.7      0.05       0.8      22.0                                0.00
+Loading db file '/home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db'
+Loading db file '/home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ff1p25v0c.db'
+
+  Optimization Complete
+  ---------------------
+Information: Updating design information... (UID-85)
+1.350      740.74       -0.0505      1.4005       714.05       394.74        
+Removing design 'rx_fsm'
+Removing design 'tx_fsm'
+Removing design 'transceiver_top'
+Removing design 'parity_checker'
+Removing design 'parity_generator'
+Removing design 'rx_top'
+Removing design 'tx_top'
+Removing library 'NangateOpenCellLibrary_ss0p95v125c'
+Removing library 'NangateOpenCellLibrary_ff1p25v0c'
+Removing library 'gtech'
+Removing library 'standard.sldb'
+Removing library 'dw_foundation.sldb'
+Running PRESTO HDLC
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/parity_generator.v
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/tx_fsm.v
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/tx_top.v
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/RX/parity_checker.v
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/RX/rx_fsm.v
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/RX/rx_top.v
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/top/transceiver_top.v
+Presto compilation completed successfully.
+Loading db file '/home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db'
+Loading db file '/home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ff1p25v0c.db'
+Loading db file '/usr/synopsys/Design_Compiler/libraries/syn/dw_foundation.sldb'
+Loading db file '/usr/synopsys/Design_Compiler/libraries/syn/gtech.db'
+Loading db file '/usr/synopsys/Design_Compiler/libraries/syn/standard.sldb'
+  Loading link library 'NangateOpenCellLibrary_ss0p95v125c'
+  Loading link library 'NangateOpenCellLibrary_ff1p25v0c'
+  Loading link library 'gtech'
+Running PRESTO HDLC
+Presto compilation completed successfully.
+Elaborated 1 design.
+Current design is now 'transceiver_top'.
+Information: Building the design 'tx_top'. (HDL-193)
+Presto compilation completed successfully.
+Information: Building the design 'rx_top'. (HDL-193)
+Presto compilation completed successfully.
+Information: Building the design 'parity_generator'. (HDL-193)
+Presto compilation completed successfully.
+Information: Building the design 'tx_fsm'. (HDL-193)
+
+Statistics for case statements in always block at line 39 in file
+	'/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/tx_fsm.v'
+===============================================
+|           Line           |  full/ parallel  |
+===============================================
+|            43            |    auto/auto     |
+===============================================
+
+Inferred memory devices in process
+	in routine tx_fsm line 21 in file
+		'/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/tx_fsm.v'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|      state_reg      | Flip-flop |   2   |  Y  | N  | Y  | N  | N  | N  | N  |
+===============================================================================
+
+Inferred memory devices in process
+	in routine tx_fsm line 29 in file
+		'/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/tx_fsm.v'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|   data_input_reg    | Flip-flop |  11   |  Y  | N  | Y  | N  | N  | N  | N  |
+|  input_parity_reg   | Flip-flop |   4   |  Y  | N  | Y  | N  | N  | N  | N  |
+===============================================================================
+Presto compilation completed successfully.
+Information: Building the design 'parity_checker'. (HDL-193)
+Presto compilation completed successfully.
+Information: Building the design 'rx_fsm'. (HDL-193)
+
+Statistics for case statements in always block at line 34 in file
+	'/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/RX/rx_fsm.v'
+===============================================
+|           Line           |  full/ parallel  |
+===============================================
+|            40            |    auto/auto     |
+===============================================
+
+Inferred memory devices in process
+	in routine rx_fsm line 21 in file
+		'/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/RX/rx_fsm.v'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|        S_reg        | Flip-flop |   4   |  Y  | N  | Y  | N  | N  | N  | N  |
+|     data_in_reg     | Flip-flop |  15   |  Y  | N  | Y  | N  | N  | N  | N  |
+|       cs_reg        | Flip-flop |   2   |  Y  | N  | Y  | N  | N  | N  | N  |
+===============================================================================
+Presto compilation completed successfully.
+Current design is 'transceiver_top'.
+
+  Linking design 'transceiver_top'
+  Using the following designs and libraries:
+  --------------------------------------------------------------------------
+  * (7 designs)               /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/syn/transceiver_top.db, etc
+  NangateOpenCellLibrary_ss0p95v125c (library) /home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db
+  NangateOpenCellLibrary_ff1p25v0c (library) /home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ff1p25v0c.db
+  dw_foundation.sldb (library) /usr/synopsys/Design_Compiler/libraries/syn/dw_foundation.sldb
+
+Using operating conditions 'slow' found in library 'NangateOpenCellLibrary_ss0p95v125c'.
+Using operating conditions 'fast' found in library 'NangateOpenCellLibrary_ff1p25v0c'.
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Current design is 'transceiver_top'.
+Current design is 'transceiver_top'.
+Alib files are up-to-date.
+Information: Sequential output inversion is enabled.  SVF file must be used for formal verification. (OPT-1208)
+
+Loaded alib file './alib-52/NangateOpenCellLibrary_ss0p95v125c.db.alib'
+
+  Beginning Pass 1 Mapping
+  ------------------------
+  Processing 'rx_fsm'
+  Processing 'tx_fsm'
+  Processing 'transceiver_top'
+  Processing 'parity_checker'
+  Processing 'parity_generator'
+  Processing 'rx_top'
+  Processing 'tx_top'
+Memory usage for J5 task 174 Mbytes -- main task 174 Mbytes.
+
+  Updating timing information
+Information: Updating design information... (UID-85)
+
+  Beginning Mapping Optimizations  (Ultra High effort)
+  -------------------------------
+  Mapping Optimization (Phase 1)
+  Mapping Optimization (Phase 2)
+
+   ELAPSED            WORST NEG TOTAL NEG  DESIGN                             MIN DELAY
+    TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT            COST   
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:00:06     435.7      0.12       2.7      23.0                                0.00
+    0:00:06     435.7      0.12       2.7      23.0                                0.00
+    0:00:06     435.7      0.12       2.7      23.0                                0.00
+    0:00:06     435.7      0.12       2.7      23.0                                0.00
+  Re-synthesis Optimization (Phase 1)
+  Re-synthesis Optimization (Phase 2)
+    0:00:08     454.6      0.11       2.3      23.0                                0.00
+  Global Optimization (Phase 1)
+  Global Optimization (Phase 2)
+  Global Optimization (Phase 3)
+  Global Optimization (Phase 4)
+  Global Optimization (Phase 5)
+  Global Optimization (Phase 6)
+  Global Optimization (Phase 7)
+  Global Optimization (Phase 8)
+  Global Optimization (Phase 9)
+  Global Optimization (Phase 10)
+  Global Optimization (Phase 11)
+  Global Optimization (Phase 12)
+  Global Optimization (Phase 13)
+  Global Optimization (Phase 14)
+  Global Optimization (Phase 15)
+  Global Optimization (Phase 16)
+  Global Optimization (Phase 17)
+  Global Optimization (Phase 18)
+  Global Optimization (Phase 19)
+  Global Optimization (Phase 20)
+  Global Optimization (Phase 21)
+  Global Optimization (Phase 22)
+  Global Optimization (Phase 23)
+  Global Optimization (Phase 24)
+  Global Optimization (Phase 25)
+  Global Optimization (Phase 26)
+  Global Optimization (Phase 27)
+  Global Optimization (Phase 28)
+  Global Optimization (Phase 29)
+    0:00:08     401.1      0.11       2.5      23.0                                0.00
+
+
+
+  Beginning Delay Optimization Phase
+  ----------------------------------
+
+   ELAPSED            WORST NEG TOTAL NEG  DESIGN                             MIN DELAY
+    TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT            COST   
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:00:08     401.1      0.11       2.5      23.0                                0.00
+    0:00:08     411.2      0.11       1.7      23.0                                0.00
+    0:00:09     411.2      0.11       1.7      23.0                                0.00
+    0:00:09     411.2      0.11       1.7      23.0                                0.00
+    0:00:09     411.2      0.11       1.7      23.0                                0.00
+    0:00:09     411.2      0.11       1.7      23.0                                0.00
+    0:00:09     411.2      0.11       1.7      23.0                                0.00
+    0:00:09     411.2      0.11       1.7      23.0                                0.00
+    0:00:09     411.2      0.11       1.7      23.0                                0.00
+    0:00:09     411.2      0.11       1.7      23.0                                0.00
+    0:00:10     411.2      0.11       1.7      23.0                                0.00
+    0:00:10     411.2      0.11       1.7      23.0                                0.00
+    0:00:10     411.2      0.10       1.7      23.0                                0.00
+
+  Beginning Delay Optimization
+  ----------------------------
+    0:00:10     411.2      0.10       1.7      23.0                                0.00
+    0:00:11     412.6      0.09       1.7      23.0                                0.00
+    0:00:11     412.6      0.09       1.7      23.0                                0.00
+    0:00:11     412.6      0.09       1.7      23.0                                0.00
+    0:00:11     412.6      0.09       1.7      23.0                                0.00
+    0:00:11     413.1      0.09       1.7      23.0                                0.00
+    0:00:11     413.1      0.09       1.7      23.0                                0.00
+    0:00:11     413.6      0.08       1.7      23.0                                0.00
+    0:00:11     413.6      0.08       1.7      23.0                                0.00
+    0:00:12     413.6      0.08       1.7      23.0                                0.00
+    0:00:12     413.6      0.08       1.7      23.0                                0.00
+    0:00:12     413.6      0.08       1.7      23.0                                0.00
+
+
+  Beginning Design Rule Fixing  (max_fanout)
+  ----------------------------
+
+   ELAPSED            WORST NEG TOTAL NEG  DESIGN                             MIN DELAY
+    TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT            COST   
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:00:12     413.6      0.08       1.7      23.0                                0.00
+    0:00:12     413.6      0.08       1.7      23.0                                0.00
+  Global Optimization (Phase 30)
+  Global Optimization (Phase 31)
+  Global Optimization (Phase 32)
+    0:00:12     413.6      0.08       1.7      23.0                                0.00
+    0:00:13     424.5      0.08       1.6      22.0                                0.00
+    0:00:13     423.5      0.08       1.6      22.0                                0.00
+    0:00:13     423.5      0.08       1.6      22.0                                0.00
+    0:00:15     423.5      0.08       1.6      22.0                                0.00
+    0:00:15     423.7      0.08       1.6      22.0                                0.00
+
+   ELAPSED            WORST NEG TOTAL NEG  DESIGN                             MIN DELAY
+    TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT            COST   
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:00:15     423.7      0.08       1.6      22.0                                0.00
+    0:00:16     423.7      0.08       2.0      22.0                                0.00
+
+
+  Beginning Area-Recovery Phase  (max_area 0)
+  -----------------------------
+
+   ELAPSED            WORST NEG TOTAL NEG  DESIGN                             MIN DELAY
+    TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT            COST   
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:00:16     423.7      0.08       2.0      22.0                                0.00
+    0:00:16     423.7      0.08       2.0      22.0                                0.00
+  Global Optimization (Phase 33)
+  Global Optimization (Phase 34)
+  Global Optimization (Phase 35)
+  Global Optimization (Phase 36)
+  Global Optimization (Phase 37)
+    0:00:16     423.2      0.08       2.0      22.0                                0.00
+    0:00:16     423.2      0.08       2.0      22.0                                0.00
+  Global Optimization (Phase 38)
+  Global Optimization (Phase 39)
+  Global Optimization (Phase 40)
+  Global Optimization (Phase 41)
+  Global Optimization (Phase 42)
+  Global Optimization (Phase 43)
+  Global Optimization (Phase 44)
+  Global Optimization (Phase 45)
+  Global Optimization (Phase 46)
+  Global Optimization (Phase 47)
+  Global Optimization (Phase 48)
+  Global Optimization (Phase 49)
+    0:00:16     421.6      0.08       2.0      22.0                                0.00
+    0:00:16     421.6      0.08       2.0      22.0                                0.00
+    0:00:17     422.1      0.08       1.9      22.0                                0.00
+    0:00:17     418.2      0.08       1.4      22.0                                0.00
+    0:00:18     418.2      0.08       1.4      22.0                                0.00
+    0:00:18     418.2      0.08       1.4      22.0                                0.00
+    0:00:18     418.2      0.08       1.4      22.0                                0.00
+    0:00:18     418.2      0.08       1.4      22.0                                0.00
+    0:00:18     418.2      0.08       1.4      22.0                                0.00
+    0:00:18     418.2      0.08       1.4      22.0                                0.00
+    0:00:18     418.2      0.07       1.4      22.0                                0.00
+    0:00:18     418.2      0.07       1.4      22.0                                0.00
+    0:00:19     418.2      0.07       1.4      22.0                                0.00
+    0:00:19     418.2      0.07       1.4      22.0                                0.00
+    0:00:19     418.2      0.07       1.4      22.0                                0.00
+    0:00:19     418.2      0.07       1.4      22.0                                0.00
+    0:00:19     418.2      0.07       1.4      22.0                                0.00
+    0:00:19     418.2      0.07       1.4      22.0                                0.00
+    0:00:19     418.2      0.07       1.4      22.0                                0.00
+    0:00:19     418.2      0.07       1.4      22.0                                0.00
+    0:00:20     418.2      0.07       1.4      22.0                                0.00
+Loading db file '/home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db'
+Loading db file '/home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ff1p25v0c.db'
+
+  Optimization Complete
+  ---------------------
+Information: Updating design information... (UID-85)
+1.300      769.23       -0.0750      1.3750       727.29       418.15        
+Removing design 'rx_fsm'
+Removing design 'tx_fsm'
+Removing design 'transceiver_top'
+Removing design 'parity_checker'
+Removing design 'parity_generator'
+Removing design 'rx_top'
+Removing design 'tx_top'
+Removing library 'NangateOpenCellLibrary_ss0p95v125c'
+Removing library 'NangateOpenCellLibrary_ff1p25v0c'
+Removing library 'gtech'
+Removing library 'standard.sldb'
+Removing library 'dw_foundation.sldb'
+Running PRESTO HDLC
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/parity_generator.v
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/tx_fsm.v
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/tx_top.v
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/RX/parity_checker.v
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/RX/rx_fsm.v
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/RX/rx_top.v
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/top/transceiver_top.v
+Presto compilation completed successfully.
+Loading db file '/home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db'
+Loading db file '/home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ff1p25v0c.db'
+Loading db file '/usr/synopsys/Design_Compiler/libraries/syn/dw_foundation.sldb'
+Loading db file '/usr/synopsys/Design_Compiler/libraries/syn/gtech.db'
+Loading db file '/usr/synopsys/Design_Compiler/libraries/syn/standard.sldb'
+  Loading link library 'NangateOpenCellLibrary_ss0p95v125c'
+  Loading link library 'NangateOpenCellLibrary_ff1p25v0c'
+  Loading link library 'gtech'
+Running PRESTO HDLC
+Presto compilation completed successfully.
+Elaborated 1 design.
+Current design is now 'transceiver_top'.
+Information: Building the design 'tx_top'. (HDL-193)
+Presto compilation completed successfully.
+Information: Building the design 'rx_top'. (HDL-193)
+Presto compilation completed successfully.
+Information: Building the design 'parity_generator'. (HDL-193)
+Presto compilation completed successfully.
+Information: Building the design 'tx_fsm'. (HDL-193)
+
+Statistics for case statements in always block at line 39 in file
+	'/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/tx_fsm.v'
+===============================================
+|           Line           |  full/ parallel  |
+===============================================
+|            43            |    auto/auto     |
+===============================================
+
+Inferred memory devices in process
+	in routine tx_fsm line 21 in file
+		'/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/tx_fsm.v'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|      state_reg      | Flip-flop |   2   |  Y  | N  | Y  | N  | N  | N  | N  |
+===============================================================================
+
+Inferred memory devices in process
+	in routine tx_fsm line 29 in file
+		'/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/tx_fsm.v'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|   data_input_reg    | Flip-flop |  11   |  Y  | N  | Y  | N  | N  | N  | N  |
+|  input_parity_reg   | Flip-flop |   4   |  Y  | N  | Y  | N  | N  | N  | N  |
+===============================================================================
+Presto compilation completed successfully.
+Information: Building the design 'parity_checker'. (HDL-193)
+Presto compilation completed successfully.
+Information: Building the design 'rx_fsm'. (HDL-193)
+
+Statistics for case statements in always block at line 34 in file
+	'/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/RX/rx_fsm.v'
+===============================================
+|           Line           |  full/ parallel  |
+===============================================
+|            40            |    auto/auto     |
+===============================================
+
+Inferred memory devices in process
+	in routine rx_fsm line 21 in file
+		'/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/RX/rx_fsm.v'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|        S_reg        | Flip-flop |   4   |  Y  | N  | Y  | N  | N  | N  | N  |
+|     data_in_reg     | Flip-flop |  15   |  Y  | N  | Y  | N  | N  | N  | N  |
+|       cs_reg        | Flip-flop |   2   |  Y  | N  | Y  | N  | N  | N  | N  |
+===============================================================================
+Presto compilation completed successfully.
+Current design is 'transceiver_top'.
+
+  Linking design 'transceiver_top'
+  Using the following designs and libraries:
+  --------------------------------------------------------------------------
+  * (7 designs)               /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/syn/transceiver_top.db, etc
+  NangateOpenCellLibrary_ss0p95v125c (library) /home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db
+  NangateOpenCellLibrary_ff1p25v0c (library) /home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ff1p25v0c.db
+  dw_foundation.sldb (library) /usr/synopsys/Design_Compiler/libraries/syn/dw_foundation.sldb
+
+Using operating conditions 'slow' found in library 'NangateOpenCellLibrary_ss0p95v125c'.
+Using operating conditions 'fast' found in library 'NangateOpenCellLibrary_ff1p25v0c'.
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Current design is 'transceiver_top'.
+Current design is 'transceiver_top'.
+Alib files are up-to-date.
+Information: Sequential output inversion is enabled.  SVF file must be used for formal verification. (OPT-1208)
+
+Loaded alib file './alib-52/NangateOpenCellLibrary_ss0p95v125c.db.alib'
+
+  Beginning Pass 1 Mapping
+  ------------------------
+  Processing 'rx_fsm'
+  Processing 'tx_fsm'
+  Processing 'transceiver_top'
+  Processing 'parity_checker'
+  Processing 'parity_generator'
+  Processing 'rx_top'
+  Processing 'tx_top'
+Memory usage for J6 task 174 Mbytes -- main task 174 Mbytes.
+
+  Updating timing information
+Information: Updating design information... (UID-85)
+
+  Beginning Mapping Optimizations  (Ultra High effort)
+  -------------------------------
+  Mapping Optimization (Phase 1)
+  Mapping Optimization (Phase 2)
+
+   ELAPSED            WORST NEG TOTAL NEG  DESIGN                             MIN DELAY
+    TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT            COST   
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:00:06     433.6      0.23       5.1      23.0                                0.00
+    0:00:06     433.3      0.23       3.7      23.0                                0.00
+    0:00:06     433.3      0.23       3.7      23.0                                0.00
+    0:00:06     433.3      0.23       3.7      23.0                                0.00
+  Re-synthesis Optimization (Phase 1)
+  Re-synthesis Optimization (Phase 2)
+    0:00:07     455.4      0.19       3.1      23.0                                0.00
+  Global Optimization (Phase 1)
+  Global Optimization (Phase 2)
+  Global Optimization (Phase 3)
+  Global Optimization (Phase 4)
+  Global Optimization (Phase 5)
+  Global Optimization (Phase 6)
+  Global Optimization (Phase 7)
+  Global Optimization (Phase 8)
+  Global Optimization (Phase 9)
+  Global Optimization (Phase 10)
+  Global Optimization (Phase 11)
+  Global Optimization (Phase 12)
+  Global Optimization (Phase 13)
+  Global Optimization (Phase 14)
+  Global Optimization (Phase 15)
+  Global Optimization (Phase 16)
+  Global Optimization (Phase 17)
+  Global Optimization (Phase 18)
+  Global Optimization (Phase 19)
+  Global Optimization (Phase 20)
+  Global Optimization (Phase 21)
+  Global Optimization (Phase 22)
+  Global Optimization (Phase 23)
+  Global Optimization (Phase 24)
+  Global Optimization (Phase 25)
+  Global Optimization (Phase 26)
+  Global Optimization (Phase 27)
+  Global Optimization (Phase 28)
+  Global Optimization (Phase 29)
+    0:00:07     408.6      0.19       3.5      23.1                                0.00
+
+
+
+  Beginning Delay Optimization Phase
+  ----------------------------------
+
+   ELAPSED            WORST NEG TOTAL NEG  DESIGN                             MIN DELAY
+    TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT            COST   
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:00:07     408.6      0.19       3.5      23.1                                0.00
+    0:00:08     414.4      0.17       3.2      23.1                                0.00
+    0:00:08     414.4      0.17       3.2      23.1                                0.00
+    0:00:08     414.4      0.17       3.2      23.1                                0.00
+    0:00:08     414.4      0.17       3.2      23.1                                0.00
+    0:00:08     414.4      0.17       3.2      23.1                                0.00
+    0:00:09     414.4      0.17       3.2      23.1                                0.00
+    0:00:09     414.4      0.17       3.2      23.1                                0.00
+    0:00:09     414.4      0.17       3.2      23.1                                0.00
+    0:00:09     414.4      0.17       3.2      23.1                                0.00
+    0:00:09     414.4      0.17       3.2      23.1                                0.00
+    0:00:09     414.4      0.17       3.2      23.1                                0.00
+    0:00:09     414.4      0.17       3.2      23.1                                0.00
+
+  Beginning Delay Optimization
+  ----------------------------
+    0:00:09     414.4      0.17       3.2      23.1                                0.00
+    0:00:09     414.4      0.17       3.2      23.1                                0.00
+    0:00:09     414.4      0.17       3.2      23.1                                0.00
+    0:00:10     414.4      0.17       3.2      23.1                                0.00
+    0:00:10     414.4      0.17       3.2      23.1                                0.00
+    0:00:10     414.4      0.17       3.2      23.1                                0.00
+    0:00:10     414.4      0.17       3.2      23.1                                0.00
+    0:00:10     414.4      0.17       3.2      23.1                                0.00
+    0:00:10     414.4      0.17       3.2      23.1                                0.00
+    0:00:10     414.4      0.17       3.2      23.1                                0.00
+    0:00:10     414.4      0.17       3.2      23.1                                0.00
+    0:00:10     414.4      0.17       3.2      23.1                                0.00
+
+
+  Beginning Design Rule Fixing  (max_transition)  (max_fanout)
+  ----------------------------
+
+   ELAPSED            WORST NEG TOTAL NEG  DESIGN                             MIN DELAY
+    TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT            COST   
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:00:10     414.4      0.17       3.2      23.1                                0.00
+    0:00:10     414.4      0.17       3.2      23.1                                0.00
+  Global Optimization (Phase 30)
+  Global Optimization (Phase 31)
+  Global Optimization (Phase 32)
+    0:00:10     415.0      0.17       3.1      23.0                                0.00
+    0:00:10     417.1      0.17       3.1      22.0                                0.00
+    0:00:11     400.6      0.18       3.3      22.0                                0.00
+    0:00:11     400.6      0.18       3.3      22.0                                0.00
+    0:00:13     401.9      0.17       3.4      22.0                                0.00
+    0:00:13     401.9      0.17       3.4      22.0                                0.00
+
+   ELAPSED            WORST NEG TOTAL NEG  DESIGN                             MIN DELAY
+    TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT            COST   
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:00:13     401.9      0.17       3.4      22.0                                0.00
+    0:00:14     403.5      0.17       3.6      22.0                                0.00
+
+
+  Beginning Area-Recovery Phase  (max_area 0)
+  -----------------------------
+
+   ELAPSED            WORST NEG TOTAL NEG  DESIGN                             MIN DELAY
+    TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT            COST   
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:00:14     403.5      0.17       3.6      22.0                                0.00
+    0:00:14     403.5      0.17       3.6      22.0                                0.00
+  Global Optimization (Phase 33)
+  Global Optimization (Phase 34)
+  Global Optimization (Phase 35)
+  Global Optimization (Phase 36)
+  Global Optimization (Phase 37)
+  Global Optimization (Phase 38)
+    0:00:14     402.5      0.18       3.6      22.0                                0.00
+    0:00:14     402.5      0.18       3.6      22.0                                0.00
+  Global Optimization (Phase 39)
+  Global Optimization (Phase 40)
+  Global Optimization (Phase 41)
+  Global Optimization (Phase 42)
+  Global Optimization (Phase 43)
+  Global Optimization (Phase 44)
+  Global Optimization (Phase 45)
+  Global Optimization (Phase 46)
+  Global Optimization (Phase 47)
+  Global Optimization (Phase 48)
+  Global Optimization (Phase 49)
+  Global Optimization (Phase 50)
+  Global Optimization (Phase 51)
+    0:00:14     401.1      0.17       3.6      22.0                                0.00
+    0:00:15     403.8      0.17       3.6      22.0                                0.00
+    0:00:15     403.8      0.17       3.6      22.0                                0.00
+    0:00:15     415.5      0.17       3.6      22.0                                0.00
+    0:00:15     415.5      0.17       3.6      22.0                                0.00
+    0:00:16     415.5      0.17       3.6      22.0                                0.00
+    0:00:16     415.5      0.17       3.6      22.0                                0.00
+    0:00:16     415.5      0.17       3.6      22.0                                0.00
+    0:00:16     415.5      0.17       3.6      22.0                                0.00
+    0:00:16     415.5      0.17       3.6      22.0                                0.00
+    0:00:16     415.5      0.17       3.6      22.0                                0.00
+    0:00:16     415.5      0.17       3.6      22.0                                0.00
+    0:00:16     415.5      0.17       3.6      22.0                                0.00
+    0:00:16     415.5      0.17       3.6      22.0                                0.00
+    0:00:16     415.5      0.17       3.6      22.0                                0.00
+    0:00:16     415.5      0.17       3.6      22.0                                0.00
+    0:00:17     415.5      0.17       3.6      22.0                                0.00
+    0:00:17     415.5      0.17       3.6      22.0                                0.00
+    0:00:17     415.5      0.17       3.6      22.0                                0.00
+    0:00:17     415.5      0.17       3.6      22.0                                0.00
+    0:00:17     415.5      0.17       3.6      22.0                                0.00
+Loading db file '/home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db'
+Loading db file '/home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ff1p25v0c.db'
+
+  Optimization Complete
+  ---------------------
+Information: Updating design information... (UID-85)
+1.250      800.00       -0.1682      1.4182       705.13       415.49        
+Removing design 'rx_fsm'
+Removing design 'tx_fsm'
+Removing design 'transceiver_top'
+Removing design 'parity_checker'
+Removing design 'parity_generator'
+Removing design 'rx_top'
+Removing design 'tx_top'
+Removing library 'NangateOpenCellLibrary_ss0p95v125c'
+Removing library 'NangateOpenCellLibrary_ff1p25v0c'
+Removing library 'gtech'
+Removing library 'standard.sldb'
+Removing library 'dw_foundation.sldb'
+Running PRESTO HDLC
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/parity_generator.v
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/tx_fsm.v
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/tx_top.v
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/RX/parity_checker.v
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/RX/rx_fsm.v
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/RX/rx_top.v
+Compiling source file /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/top/transceiver_top.v
+Presto compilation completed successfully.
+Loading db file '/home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db'
+Loading db file '/home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ff1p25v0c.db'
+Loading db file '/usr/synopsys/Design_Compiler/libraries/syn/dw_foundation.sldb'
+Loading db file '/usr/synopsys/Design_Compiler/libraries/syn/gtech.db'
+Loading db file '/usr/synopsys/Design_Compiler/libraries/syn/standard.sldb'
+  Loading link library 'NangateOpenCellLibrary_ss0p95v125c'
+  Loading link library 'NangateOpenCellLibrary_ff1p25v0c'
+  Loading link library 'gtech'
+Running PRESTO HDLC
+Presto compilation completed successfully.
+Elaborated 1 design.
+Current design is now 'transceiver_top'.
+Information: Building the design 'tx_top'. (HDL-193)
+Presto compilation completed successfully.
+Information: Building the design 'rx_top'. (HDL-193)
+Presto compilation completed successfully.
+Information: Building the design 'parity_generator'. (HDL-193)
+Presto compilation completed successfully.
+Information: Building the design 'tx_fsm'. (HDL-193)
+
+Statistics for case statements in always block at line 39 in file
+	'/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/tx_fsm.v'
+===============================================
+|           Line           |  full/ parallel  |
+===============================================
+|            43            |    auto/auto     |
+===============================================
+
+Inferred memory devices in process
+	in routine tx_fsm line 21 in file
+		'/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/tx_fsm.v'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|      state_reg      | Flip-flop |   2   |  Y  | N  | Y  | N  | N  | N  | N  |
+===============================================================================
+
+Inferred memory devices in process
+	in routine tx_fsm line 29 in file
+		'/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/TX/tx_fsm.v'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|   data_input_reg    | Flip-flop |  11   |  Y  | N  | Y  | N  | N  | N  | N  |
+|  input_parity_reg   | Flip-flop |   4   |  Y  | N  | Y  | N  | N  | N  | N  |
+===============================================================================
+Presto compilation completed successfully.
+Information: Building the design 'parity_checker'. (HDL-193)
+Presto compilation completed successfully.
+Information: Building the design 'rx_fsm'. (HDL-193)
+
+Statistics for case statements in always block at line 34 in file
+	'/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/RX/rx_fsm.v'
+===============================================
+|           Line           |  full/ parallel  |
+===============================================
+|            40            |    auto/auto     |
+===============================================
+
+Inferred memory devices in process
+	in routine rx_fsm line 21 in file
+		'/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/RX/rx_fsm.v'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|        S_reg        | Flip-flop |   4   |  Y  | N  | Y  | N  | N  | N  | N  |
+|     data_in_reg     | Flip-flop |  15   |  Y  | N  | Y  | N  | N  | N  | N  |
+|       cs_reg        | Flip-flop |   2   |  Y  | N  | Y  | N  | N  | N  | N  |
+===============================================================================
+Presto compilation completed successfully.
+Current design is 'transceiver_top'.
+
+  Linking design 'transceiver_top'
+  Using the following designs and libraries:
+  --------------------------------------------------------------------------
+  * (7 designs)               /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/syn/transceiver_top.db, etc
+  NangateOpenCellLibrary_ss0p95v125c (library) /home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db
+  NangateOpenCellLibrary_ff1p25v0c (library) /home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ff1p25v0c.db
+  dw_foundation.sldb (library) /usr/synopsys/Design_Compiler/libraries/syn/dw_foundation.sldb
+
+Using operating conditions 'slow' found in library 'NangateOpenCellLibrary_ss0p95v125c'.
+Using operating conditions 'fast' found in library 'NangateOpenCellLibrary_ff1p25v0c'.
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Warning: Design rule attributes from the driving cell will be
+	set on the port. (UID-401)
+Current design is 'transceiver_top'.
+Current design is 'transceiver_top'.
+Alib files are up-to-date.
+Information: Sequential output inversion is enabled.  SVF file must be used for formal verification. (OPT-1208)
+
+Loaded alib file './alib-52/NangateOpenCellLibrary_ss0p95v125c.db.alib'
+
+  Beginning Pass 1 Mapping
+  ------------------------
+  Processing 'rx_fsm'
+  Processing 'tx_fsm'
+  Processing 'transceiver_top'
+  Processing 'parity_checker'
+  Processing 'parity_generator'
+  Processing 'rx_top'
+  Processing 'tx_top'
+Memory usage for J7 task 174 Mbytes -- main task 174 Mbytes.
+
+  Updating timing information
+Information: Updating design information... (UID-85)
+
+  Beginning Mapping Optimizations  (Ultra High effort)
+  -------------------------------
+  Mapping Optimization (Phase 1)
+  Mapping Optimization (Phase 2)
+
+   ELAPSED            WORST NEG TOTAL NEG  DESIGN                             MIN DELAY
+    TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT            COST   
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:00:06     430.9      0.27       6.3      24.0                                0.00
+    0:00:06     430.7      0.27       4.8      24.0                                0.00
+    0:00:06     430.7      0.27       4.8      24.0                                0.00
+    0:00:06     430.7      0.27       4.8      24.0                                0.00
+  Re-synthesis Optimization (Phase 1)
+  Re-synthesis Optimization (Phase 2)
+    0:00:07     438.6      0.23       4.1      24.0                                0.00
+  Global Optimization (Phase 1)
+  Global Optimization (Phase 2)
+  Global Optimization (Phase 3)
+  Global Optimization (Phase 4)
+  Global Optimization (Phase 5)
+  Global Optimization (Phase 6)
+  Global Optimization (Phase 7)
+  Global Optimization (Phase 8)
+  Global Optimization (Phase 9)
+  Global Optimization (Phase 10)
+  Global Optimization (Phase 11)
+  Global Optimization (Phase 12)
+  Global Optimization (Phase 13)
+  Global Optimization (Phase 14)
+  Global Optimization (Phase 15)
+  Global Optimization (Phase 16)
+  Global Optimization (Phase 17)
+  Global Optimization (Phase 18)
+  Global Optimization (Phase 19)
+  Global Optimization (Phase 20)
+  Global Optimization (Phase 21)
+  Global Optimization (Phase 22)
+  Global Optimization (Phase 23)
+  Global Optimization (Phase 24)
+  Global Optimization (Phase 25)
+  Global Optimization (Phase 26)
+  Global Optimization (Phase 27)
+  Global Optimization (Phase 28)
+  Global Optimization (Phase 29)
+    0:00:07     391.6      0.22       4.4      24.0                                0.00
+
+
+
+  Beginning Delay Optimization Phase
+  ----------------------------------
+
+   ELAPSED            WORST NEG TOTAL NEG  DESIGN                             MIN DELAY
+    TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT            COST   
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:00:07     391.6      0.22       4.4      24.0                                0.00
+    0:00:08     398.5      0.22       3.5      24.0                                0.00
+    0:00:10     400.3      0.21       3.5      24.0                                0.00
+    0:00:10     400.3      0.21       3.5      24.0                                0.00
+    0:00:10     400.3      0.21       3.5      24.0                                0.00
+    0:00:10     400.3      0.21       3.5      24.0                                0.00
+    0:00:10     400.3      0.21       3.5      24.0                                0.00
+    0:00:10     400.3      0.21       3.5      24.0                                0.00
+    0:00:10     400.3      0.21       3.5      24.0                                0.00
+    0:00:10     400.3      0.21       3.5      24.0                                0.00
+    0:00:11     400.3      0.21       3.5      24.0                                0.00
+    0:00:11     400.3      0.21       3.5      24.0                                0.00
+    0:00:11     401.4      0.20       3.5      24.0                                0.00
+
+  Beginning Delay Optimization
+  ----------------------------
+    0:00:11     401.4      0.20       3.5      24.0                                0.00
+    0:00:11     403.5      0.18       3.4      24.0                                0.00
+    0:00:11     403.5      0.18       3.4      24.0                                0.00
+    0:00:12     403.5      0.18       3.4      24.0                                0.00
+    0:00:12     403.5      0.18       3.4      24.0                                0.00
+    0:00:12     403.5      0.18       3.4      24.0                                0.00
+    0:00:12     403.5      0.18       3.4      24.0                                0.00
+    0:00:12     403.5      0.18       3.4      24.0                                0.00
+    0:00:12     403.5      0.18       3.4      24.0                                0.00
+    0:00:12     403.5      0.18       3.4      24.0                                0.00
+    0:00:12     403.5      0.18       3.4      24.0                                0.00
+    0:00:12     403.5      0.18       3.4      24.0                                0.00
+
+
+  Beginning Design Rule Fixing  (max_fanout)
+  ----------------------------
+
+   ELAPSED            WORST NEG TOTAL NEG  DESIGN                             MIN DELAY
+    TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT            COST   
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:00:12     403.5      0.18       3.4      24.0                                0.00
+    0:00:12     403.5      0.18       3.4      24.0                                0.00
+  Global Optimization (Phase 30)
+  Global Optimization (Phase 31)
+  Global Optimization (Phase 32)
+    0:00:12     403.5      0.18       3.4      24.0                                0.00
+    0:00:13     404.9      0.18       3.3      22.0                                0.00
+    0:00:13     401.7      0.18       3.3      22.0                                0.00
+    0:00:13     401.7      0.18       3.3      22.0                                0.00
+    0:00:15     400.3      0.18       3.3      22.0                                0.00
+    0:00:15     400.3      0.18       3.3      22.0                                0.00
+
+   ELAPSED            WORST NEG TOTAL NEG  DESIGN                             MIN DELAY
+    TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT            COST   
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:00:15     400.3      0.18       3.3      22.0                                0.00
+    0:00:16     400.6      0.18       3.3      22.0                                0.00
+
+
+  Beginning Area-Recovery Phase  (max_area 0)
+  -----------------------------
+
+   ELAPSED            WORST NEG TOTAL NEG  DESIGN                             MIN DELAY
+    TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT            COST   
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:00:16     400.6      0.18       3.3      22.0                                0.00
+    0:00:16     400.6      0.18       3.3      22.0                                0.00
+  Global Optimization (Phase 33)
+  Global Optimization (Phase 34)
+  Global Optimization (Phase 35)
+  Global Optimization (Phase 36)
+  Global Optimization (Phase 37)
+    0:00:16     399.5      0.18       3.3      22.0                                0.00
+    0:00:16     399.5      0.18       3.3      22.0                                0.00
+  Global Optimization (Phase 38)
+  Global Optimization (Phase 39)
+  Global Optimization (Phase 40)
+  Global Optimization (Phase 41)
+  Global Optimization (Phase 42)
+  Global Optimization (Phase 43)
+  Global Optimization (Phase 44)
+  Global Optimization (Phase 45)
+  Global Optimization (Phase 46)
+  Global Optimization (Phase 47)
+  Global Optimization (Phase 48)
+  Global Optimization (Phase 49)
+    0:00:16     399.5      0.18       3.2      22.0                                0.00
+    0:00:16     399.5      0.18       3.2      22.0                                0.00
+    0:00:16     399.5      0.18       3.2      22.0                                0.00
+    0:00:17     404.3      0.18       3.1      22.0                                0.00
+    0:00:17     404.3      0.18       3.1      22.0                                0.00
+    0:00:17     404.3      0.18       3.1      22.0                                0.00
+    0:00:17     404.3      0.18       3.1      22.0                                0.00
+    0:00:17     404.3      0.18       3.1      22.0                                0.00
+    0:00:17     404.3      0.18       3.1      22.0                                0.00
+    0:00:17     404.3      0.18       3.1      22.0                                0.00
+    0:00:17     405.4      0.17       3.1      22.0                                0.00
+    0:00:17     405.4      0.17       3.1      22.0                                0.00
+    0:00:17     405.4      0.17       3.1      22.0                                0.00
+    0:00:17     405.4      0.17       3.1      22.0                                0.00
+    0:00:17     405.4      0.17       3.1      22.0                                0.00
+    0:00:17     405.4      0.17       3.1      22.0                                0.00
+    0:00:18     405.4      0.17       3.1      22.0                                0.00
+    0:00:18     405.4      0.17       3.1      22.0                                0.00
+    0:00:18     405.4      0.17       3.1      22.0                                0.00
+    0:00:18     405.4      0.17       3.1      22.0                                0.00
+    0:00:18     405.4      0.17       3.1      22.0                                0.00
+Loading db file '/home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db'
+Loading db file '/home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ff1p25v0c.db'
+
+  Optimization Complete
+  ---------------------
+Information: Updating design information... (UID-85)
+1.200      833.33       -0.1689      1.3689       730.53       405.38        
+close $fp
+puts "Frequency sweep summary written to $SWEEP_RPT"
+Frequency sweep summary written to /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/syn/reports/max_freq_sweep.txt
+exit
+
+Memory usage for main task 174 Mbytes.
+Memory usage for this session 174 Mbytes.
+CPU usage for this session 162 seconds ( 0.04 hours ).
+
+Thank you...

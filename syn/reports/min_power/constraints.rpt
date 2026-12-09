@@ -1,0 +1,37 @@
+ 
+****************************************
+Report : constraint
+        -all_violators
+Design : transceiver_top
+Version: G-2012.06-SP2
+Date   : Sat Dec  8 05:08:49 2018
+****************************************
+
+
+   max_fanout
+
+                             Required        Actual
+   Net                        Fanout         Fanout          Slack
+   -----------------------------------------------------------------
+   rst_n (dont_touch)          16.00          38.00         -22.00  (VIOLATED)
+
+   -----------------------------------------------------------------
+   Total                      1                 -22.00  
+
+   max_leakage_power
+
+                             Required        Actual
+   Design                   Leakage Power  Leakage Power     Slack
+   -----------------------------------------------------------------
+   transceiver_top              0.00        4504.04       -4504.04  (VIOLATED)
+
+
+   max_dynamic_power
+
+                             Required        Actual
+   Design                   Dynamic Power  Dynamic Power     Slack
+   -----------------------------------------------------------------
+   transceiver_top              0.00         210.57        -210.57  (VIOLATED)
+
+
+1

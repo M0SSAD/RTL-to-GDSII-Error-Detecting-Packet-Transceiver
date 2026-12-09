@@ -1,0 +1,49 @@
+ 
+****************************************
+Report : area
+Design : transceiver_top
+Version: G-2012.06-SP2
+Date   : Sat Dec  8 05:08:49 2018
+****************************************
+
+Library(s) Used:
+
+    NangateOpenCellLibrary_ss0p95v125c (File: /home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db)
+
+Number of ports:                           58
+Number of nets:                            69
+Number of cells:                           13
+Number of combinational cells:             11
+Number of sequential cells:                 0
+Number of macros:                           0
+Number of buf/inv:                         11
+Number of references:                       3
+
+Combinational area:        150.289998
+Buf/Inv area:               25.270000
+Noncombinational area:     206.150007
+Net Interconnect area:      undefined  (Wire load has zero net area)
+
+Total cell area:           356.440005
+Total area:                 undefined
+
+Hierarchical area distribution
+------------------------------
+
+                                  Global cell area          Local cell area
+                                  ------------------  --------------------------- 
+Hierarchical cell                 Absolute   Percent  Combi-    Noncombi-  Black
+                                  Total      Total    national  national   boxes   Design
+--------------------------------  ---------  -------  --------  ---------  ------  ---------------------------
+transceiver_top                    356.4400    100.0    8.7780     0.0000  0.0000  transceiver_top
+u_rx                               190.7220     53.5    0.0000     0.0000  0.0000  rx_top
+u_rx/check                          36.9740     10.4   36.9740     0.0000  0.0000  parity_checker
+u_rx/fsm                           153.7480     43.1   42.0280   111.7200  0.0000  rx_fsm
+u_tx                               156.9400     44.0    0.0000     0.0000  0.0000  tx_top
+u_tx/parity_gen                     29.2600      8.2   29.2600     0.0000  0.0000  parity_generator
+u_tx/tx_controller                 127.6800     35.8   33.2500    90.4400  0.0000  tx_fsm
+u_tx/tx_controller/clk_gate_data_input_reg    3.9900     1.1   0.0000    3.9900 0.0000 SNPS_CLOCK_GATE_HIGH_tx_fsm
+--------------------------------  ---------  -------  --------  ---------  ------  ---------------------------
+Total                                                 150.2900   206.1500  0.0000
+
+1

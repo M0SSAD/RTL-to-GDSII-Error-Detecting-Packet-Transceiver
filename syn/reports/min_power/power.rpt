@@ -1,0 +1,48 @@
+Information: Propagating switching activity (low effort zero delay simulation). (PWR-6)
+Warning: Design has unannotated primary inputs. (PWR-414)
+Warning: Design has unannotated sequential cell outputs. (PWR-415)
+ 
+****************************************
+Report : power
+        -hier
+        -analysis_effort low
+Design : transceiver_top
+Version: G-2012.06-SP2
+Date   : Sat Dec  8 05:08:49 2018
+****************************************
+
+
+Library(s) Used:
+
+    NangateOpenCellLibrary_ss0p95v125c (File: /home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db)
+
+
+Operating Conditions: slow   Library: NangateOpenCellLibrary_ss0p95v125c
+Wire Load Model Mode: top
+
+Design        Wire Load Model            Library
+------------------------------------------------
+transceiver_top        5K_hvratio_1_1    NangateOpenCellLibrary_ss0p95v125c
+
+
+Global Operating Voltage = 0.95 
+Power-specific unit information :
+    Voltage Units = 1V
+    Capacitance Units = 1.000000ff
+    Time Units = 1ns
+    Dynamic Power Units = 1uW    (derived from V,C,T units)
+    Leakage Power Units = 1nW
+
+
+--------------------------------------------------------------------------------
+                                       Switch   Int      Leak     Total
+Hierarchy                              Power    Power    Power    Power    %
+--------------------------------------------------------------------------------
+transceiver_top                          53.202  157.366 4.50e+03  215.072 100.0
+  u_rx (rx_top)                          15.174   96.776 2.36e+03  114.310  53.1
+    fsm (rx_fsm)                          9.171   85.741 1.79e+03   96.703  45.0
+    check (parity_checker)                6.003   11.035  569.133   17.607   8.2
+  u_tx (tx_top)                          38.028   60.590 2.05e+03  100.670  46.8
+    tx_controller (tx_fsm)               33.039   51.655 1.61e+03   86.309  40.1
+    parity_gen (parity_generator)         4.989    8.935  437.450   14.361   6.7
+1

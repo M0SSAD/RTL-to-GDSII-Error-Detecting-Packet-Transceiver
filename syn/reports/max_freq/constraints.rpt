@@ -1,0 +1,21 @@
+ 
+****************************************
+Report : constraint
+        -all_violators
+Design : transceiver_top
+Version: G-2012.06-SP2
+Date   : Sat Dec  8 05:05:27 2018
+****************************************
+
+
+   max_fanout
+
+                             Required        Actual
+   Net                        Fanout         Fanout          Slack
+   -----------------------------------------------------------------
+   rst_n (dont_touch)          16.00          38.00         -22.00  (VIOLATED)
+
+   -----------------------------------------------------------------
+   Total                      1                 -22.00  
+
+1
