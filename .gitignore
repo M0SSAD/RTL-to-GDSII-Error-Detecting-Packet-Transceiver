@@ -1,1 +1,35 @@
-.\work
+# QuestaSim / ModelSim / VCS simulation caches & waveforms
+work/
+work_gls/
+transcript
+modelsim.ini
+*.vcd
+*.vpd
+*.wlf
+csrc/
+simv*
+*.daidir/
+DVEfiles/
+ucli.key
+
+# Synopsys temporary scratch & tool caches
+alib-52/
+formality_svf/
+mw_*/
+command.log
+default.svf
+filenames.log
+fm_shell_command.log
+pt_shell_command.log
+parasitics_command.log
+formality.log
+sdfAnnotateInfo
+*.mr
+*.pvl
+*.syn
+*.lck
+
+# Never accidentally push the PDK archive
+standard_cell_libraries/
+*.tar
+*.tar.gz
