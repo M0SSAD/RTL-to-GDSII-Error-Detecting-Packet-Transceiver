@@ -1,9 +1,11 @@
 # ==============================================================================
 # sta_corners.tcl — Multi-Corner Static Timing Analysis in Synopsys PrimeTime
-# Corners:
-#   slow    : NangateOpenCellLibrary_ss0p95v125c.db (0.95V, 125C)
-#   typical : NangateOpenCellLibrary_tt1p1v25c.db   (1.10V,  25C)
-#   fast    : NangateOpenCellLibrary_ff1p25v0c.db   (1.25V,   0C)
+# Corners (auto-included when .db exists):
+#   slow      : NangateOpenCellLibrary_ss0p95v125c.db  (0.95V,  125C)
+#   worst_low : NangateOpenCellLibrary_ss0p95vn40c.db  (0.95V,  -40C)
+#   typical   : NangateOpenCellLibrary_tt1p1v25c.db    (1.10V,   25C)
+#   fast      : NangateOpenCellLibrary_ff1p25v0c.db    (1.25V,    0C)
+#   low_temp  : NangateOpenCellLibrary_ff1p25vn40c.db  (1.25V,  -40C)
 # ==============================================================================
 
 source [file join [file dirname [info script]] common_setup.tcl]
@@ -31,17 +33,23 @@ if {![file exists $SDC_FILE]} {
 
 set CORNERS [list \
     [list "slow"    $LIB_SLOW_DB $LIB_SLOW_NAME $OPCOND_SLOW] \
-    [list "typical" $LIB_TYP_DB  $LIB_TYP_NAME  $OPCOND_TYP] \
-    [list "fast"    $LIB_FAST_DB $LIB_FAST_NAME $OPCOND_FAST] \
 ]
+if {[file exists $LIB_WORSTLOW_DB]} {
+    lappend CORNERS [list "worst_low" $LIB_WORSTLOW_DB $LIB_WORSTLOW_NAME $OPCOND_WORSTLOW]
+}
+lappend CORNERS [list "typical" $LIB_TYP_DB  $LIB_TYP_NAME  $OPCOND_TYP]
+lappend CORNERS [list "fast"    $LIB_FAST_DB $LIB_FAST_NAME $OPCOND_FAST]
+if {[file exists $LIB_LOWTEMP_DB]} {
+    lappend CORNERS [list "low_temp" $LIB_LOWTEMP_DB $LIB_LOWTEMP_NAME $OPCOND_LOWTEMP]
+}
 
 set SUMMARY_FILE [file join $RPT_DIR sta_corner_summary.txt]
 set sfp [open $SUMMARY_FILE w]
-set hdr [format "%-10s %-14s %-14s %-14s" "Corner" "SetupWNS(ns)" "HoldWNS(ns)" "Violations"]
+set hdr [format "%-11s %-14s %-14s %-14s" "Corner" "SetupWNS(ns)" "HoldWNS(ns)" "Status"]
 puts $hdr
-puts [string repeat "-" 54]
+puts [string repeat "-" 55]
 puts $sfp $hdr
-puts $sfp [string repeat "-" 54]
+puts $sfp [string repeat "-" 55]
 
 foreach corner_info $CORNERS {
     set cname   [lindex $corner_info 0]
@@ -67,24 +75,36 @@ foreach corner_info $CORNERS {
     read_sdc $SDC_FILE
     update_timing -full
 
-    report_timing -delay_type max -transition_time -nets -input_pins -capacitance -nosplit -max_paths 10 \
+    set con_rpt [file join $RPT_DIR sta_${cname}_constraints.rpt]
+    report_timing -delay_type max -slack_lesser_than 100.0 -transition_time -nets -input_pins -capacitance -nosplit -max_paths 10 \
         > [file join $RPT_DIR sta_${cname}_setup.rpt]
-    report_timing -delay_type min -transition_time -nets -input_pins -capacitance -nosplit -max_paths 10 \
+    report_timing -delay_type min -slack_lesser_than 100.0 -transition_time -nets -input_pins -capacitance -nosplit -max_paths 10 \
         > [file join $RPT_DIR sta_${cname}_hold.rpt]
-    report_constraint -all_violators -nosplit \
-        > [file join $RPT_DIR sta_${cname}_constraints.rpt]
+    report_constraint -all_violators -nosplit > $con_rpt
 
     set setup_path [get_timing_paths -delay_type max -nworst 1]
     set hold_path  [get_timing_paths -delay_type min -nworst 1]
     set setup_wns  [get_attribute $setup_path slack]
     set hold_wns   [get_attribute $hold_path  slack]
 
+    set has_constraint_viol 0
+    if {[file exists $con_rpt]} {
+        set cfp [open $con_rpt r]
+        set cdata [read $cfp]
+        close $cfp
+        if {[string match "*VIOLATED*" $cdata]} {
+            set has_constraint_viol 1
+        }
+    }
+
     set viols "PASS"
     if {($setup_wns ne "" && $setup_wns < 0.0) || ($hold_wns ne "" && $hold_wns < 0.0)} {
         set viols "VIOLATION"
+    } elseif {$has_constraint_viol} {
+        set viols "DRC_VIOL"
     }
 
-    set line [format "%-10s %-14.4f %-14.4f %-14s" $cname $setup_wns $hold_wns $viols]
+    set line [format "%-11s %-14.4f %-14.4f %-14s" $cname $setup_wns $hold_wns $viols]
     puts $line
     puts $sfp $line
 }

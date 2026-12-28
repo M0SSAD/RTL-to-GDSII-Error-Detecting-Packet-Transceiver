@@ -54,4 +54,8 @@ if {$status} {
     exit 1
 }
 
-start_gui
+if {[info exists ::env(FM_GUI)] && $::env(FM_GUI) eq "1"} {
+    start_gui
+} else {
+    exit
+}

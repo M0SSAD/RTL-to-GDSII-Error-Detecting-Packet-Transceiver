@@ -35,6 +35,25 @@ set LIB_FAST_DB   [file join $NLDM_DIR NangateOpenCellLibrary_ff1p25v0c.db]
 set LIB_FAST_NAME "NangateOpenCellLibrary_ff1p25v0c"
 set OPCOND_FAST   "fast"
 
+set LIB_WORSTLOW_DB   [file join $NLDM_DIR NangateOpenCellLibrary_ss0p95vn40c.db]
+set LIB_WORSTLOW_NAME "NangateOpenCellLibrary_ss0p95vn40c"
+set OPCOND_WORSTLOW   "worst_low"
+
+set LIB_LOWTEMP_DB   [file join $NLDM_DIR NangateOpenCellLibrary_ff1p25vn40c.db]
+set LIB_LOWTEMP_NAME "NangateOpenCellLibrary_ff1p25vn40c"
+set OPCOND_LOWTEMP   "low_temp"
+
+# Fastest available corner for DC/ICC hold fixing (prefer -40C low_temp if present)
+if {[file exists $LIB_LOWTEMP_DB]} {
+    set LIB_HOLD_DB   $LIB_LOWTEMP_DB
+    set LIB_HOLD_NAME $LIB_LOWTEMP_NAME
+    set OPCOND_HOLD   $OPCOND_LOWTEMP
+} else {
+    set LIB_HOLD_DB   $LIB_FAST_DB
+    set LIB_HOLD_NAME $LIB_FAST_NAME
+    set OPCOND_HOLD   $OPCOND_FAST
+}
+
 # Ordered bottom-up RTL file list
 set RTL_FILES [list \
     [file join $PROJ_ROOT TX parity_generator.v] \
