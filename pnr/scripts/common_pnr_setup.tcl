@@ -19,11 +19,11 @@ if {[info exists ::env(SYN_MODE)] && $::env(SYN_MODE) ne ""} {
     set SYN_MODE "min_power"
 }
 
-# Target floorplan core utilization (default 0.88 -> 91.09% achieved utilization)
+# Target floorplan core utilization (default 0.78 -> ~78%-83% achieved pre-filler utilization)
 if {[info exists ::env(CORE_UTIL)] && $::env(CORE_UTIL) ne ""} {
     set CORE_UTIL $::env(CORE_UTIL)
 } else {
-    set CORE_UTIL "0.88"
+    set CORE_UTIL "0.78"
 }
 
 # Resolve PDK_DIR: env override -> sibling standard_cell_libraries -> /home/standard_cell_libraries
@@ -53,6 +53,25 @@ set OPCOND_TYP    "typical"
 set LIB_FAST_DB   [file join $NLDM_DIR NangateOpenCellLibrary_ff1p25v0c.db]
 set LIB_FAST_NAME "NangateOpenCellLibrary_ff1p25v0c"
 set OPCOND_FAST   "fast"
+
+set LIB_WORSTLOW_DB   [file join $NLDM_DIR NangateOpenCellLibrary_ss0p95vn40c.db]
+set LIB_WORSTLOW_NAME "NangateOpenCellLibrary_ss0p95vn40c"
+set OPCOND_WORSTLOW   "worst_low"
+
+set LIB_LOWTEMP_DB   [file join $NLDM_DIR NangateOpenCellLibrary_ff1p25vn40c.db]
+set LIB_LOWTEMP_NAME "NangateOpenCellLibrary_ff1p25vn40c"
+set OPCOND_LOWTEMP   "low_temp"
+
+# Fastest available corner for ICC hold fixing (prefer -40C low_temp if present)
+if {[file exists $LIB_LOWTEMP_DB]} {
+    set LIB_HOLD_DB   $LIB_LOWTEMP_DB
+    set LIB_HOLD_NAME $LIB_LOWTEMP_NAME
+    set OPCOND_HOLD   $OPCOND_LOWTEMP
+} else {
+    set LIB_HOLD_DB   $LIB_FAST_DB
+    set LIB_HOLD_NAME $LIB_FAST_NAME
+    set OPCOND_HOLD   $OPCOND_FAST
+}
 
 # Back-end physical PDK files (Milkyway, TLU+, GDS streamout, SPICE, Calibre)
 set TECH_FILE         [file join $PDK_DIR tech techfile milkyway FreePDK45_10m.tf]

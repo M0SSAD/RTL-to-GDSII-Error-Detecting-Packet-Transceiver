@@ -19,12 +19,14 @@ puts "   SYN_NETLIST : $SYN_NETLIST"
 puts "=================================================================="
 
 # Verify required inputs exist before starting
-foreach req_file [list $LIB_SLOW_DB $LIB_FAST_DB $TECH_FILE $MW_REF_LIB $TLUP_MAX $TLUP_MIN $TLUP_MAP $GDS_MAP $SYN_NETLIST $SYN_SDC] {
+foreach req_file [list $LIB_SLOW_DB $LIB_HOLD_DB $TECH_FILE $MW_REF_LIB $TLUP_MAX $TLUP_MIN $TLUP_MAP $GDS_MAP $SYN_NETLIST $SYN_SDC] {
     if {![file exists $req_file]} {
         puts "ERROR: Required file/directory not found: $req_file"
         exit 1
     }
 }
+
+puts "   HOLD CORNER : $OPCOND_HOLD ($LIB_HOLD_NAME)"
 
 # Remove stale lock file on reference Milkyway library if writable, and clean old design lib
 catch {file delete -force [file join $MW_REF_LIB .lock]}
@@ -35,8 +37,8 @@ if {[file exists $MW_DESIGN_LIB]} {
 # Library setup
 set_app_var search_path    [list . $PNR_DIR $SYN_DIR $NLDM_DIR]
 set_app_var target_library [list $LIB_SLOW_DB]
-set_app_var link_library   [list * $LIB_SLOW_DB $LIB_FAST_DB]
-set_min_library $LIB_SLOW_DB -min_version $LIB_FAST_DB
+set_app_var link_library   [list * $LIB_SLOW_DB $LIB_HOLD_DB]
+set_min_library $LIB_SLOW_DB -min_version $LIB_HOLD_DB
 
 # Create & open Milkyway design library
 create_mw_lib \
@@ -58,9 +60,15 @@ check_tlu_plus_files > [file join $PNR_DIR reports check_tluplus.rpt]
 import_designs $SYN_NETLIST -format verilog -top $DESIGN_NAME -cel $DESIGN_NAME
 read_sdc $SYN_SDC
 
+# Avoid CLKGATETST_X8 whose slow-corner min low pulse width (0.833 ns) exceeds
+# 0.5 * 1.45 ns (0.725 ns); X1/X2/X4 and CLKGATE_X1..X8 are all <= 0.618 ns.
+if {[sizeof_collection [get_lib_cells -quiet */CLKGATETST_X8]] > 0} {
+    set_dont_use [get_lib_cells */CLKGATETST_X8]
+}
+
 set_operating_conditions \
     -max $OPCOND_SLOW -max_library $LIB_SLOW_NAME \
-    -min $OPCOND_FAST -min_library $LIB_FAST_NAME
+    -min $OPCOND_HOLD -min_library $LIB_HOLD_NAME
 
 derive_pg_connection -power_net VDD -power_pin VDD -ground_net VSS -ground_pin VSS -create_ports top
 derive_pg_connection -power_net VDD -ground_net VSS -tie
@@ -138,6 +146,8 @@ save_mw_cel -as 03_powerplan
 # ------------------------------------------------------------------------------
 set_ignored_layers -max_routing_layer metal6
 set_fix_hold [all_clocks]
+# Add +35 ps hold guardband over the 0.05 ns signoff SDC hold uncertainty during opt
+set_clock_uncertainty -hold 0.085 [get_clocks clk]
 
 place_opt -effort high -congestion
 
@@ -148,7 +158,7 @@ save_mw_cel -as 04_placed
 # ------------------------------------------------------------------------------
 # 5. Clock Tree Synthesis (CTS) & Hold Fixing
 # ------------------------------------------------------------------------------
-set_clock_tree_options -target_skew 0.05
+set_clock_tree_options -target_skew 0.03 -max_fanout 12 -max_transition 0.20
 set_clock_tree_references -references {CLKBUF_X1 CLKBUF_X2 CLKBUF_X3}
 
 clock_opt -fix_hold_all_clocks -no_clock_route
@@ -164,6 +174,9 @@ save_mw_cel -as 05_cts
 route_zrt_group -all_clock_nets
 route_zrt_auto
 route_opt -incremental
+psynopt -only_hold_time -congestion
+catch {focal_opt -hold_endpoints all}
+route_zrt_detail -incremental true
 
 report_placement_utilization -verbose > [file join $PNR_DIR reports placement_utilization_pre_filler.rpt]
 
@@ -176,6 +189,9 @@ derive_pg_connection -power_net VDD -power_pin VDD -ground_net VSS -ground_pin V
 derive_pg_connection -power_net VDD -ground_net VSS -tie
 
 route_zrt_detail -incremental true
+
+# Restore signoff hold uncertainty before exporting SDF/SDC and final reports
+set_clock_uncertainty -hold 0.05 [get_clocks clk]
 
 save_mw_cel -as 06_routed
 save_mw_cel
@@ -221,13 +237,13 @@ report_placement_utilization -verbose          > [file join $PNR_DIR reports pla
 report_qor                                     > [file join $PNR_DIR reports qor.rpt]
 report_area -physical -hierarchy -nosplit      > [file join $PNR_DIR reports area.rpt]
 report_power -hierarchy -nosplit               > [file join $PNR_DIR reports power.rpt]
-report_timing -delay_type max -transition_time -nets -input_pins -capacitance -nosplit -max_paths 10 \
+report_timing -delay_type max -slack_lesser_than 100.0 -transition_time -nets -input_pins -capacitance -nosplit -max_paths 10 \
                                                > [file join $PNR_DIR reports timing_setup.rpt]
-report_timing -delay_type min -transition_time -nets -input_pins -capacitance -nosplit -max_paths 10 \
+report_timing -delay_type min -slack_lesser_than 100.0 -transition_time -nets -input_pins -capacitance -nosplit -max_paths 10 \
                                                > [file join $PNR_DIR reports timing_hold.rpt]
 report_clock_tree -summary                     > [file join $PNR_DIR reports clock_tree.rpt]
 report_clock_timing -type skew                 > [file join $PNR_DIR reports clock_skew.rpt]
 report_constraint -all_violators -nosplit      > [file join $PNR_DIR reports constraints.rpt]
 
 puts "PnR complete! Outputs in [file join $PNR_DIR output], reports in [file join $PNR_DIR reports]"
-ex
+exit
