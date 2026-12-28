@@ -3,8 +3,9 @@
 # Run from: RTL-to-GDSII-Error-Detecting-Packet-Transceiver/pnr
 # ==============================================================================
 
-SYN_MODE  ?= min_power
-CORE_UTIL ?= 0.88
+SYN_MODE   ?= min_power
+CORE_UTIL  ?= 0.78
+CLK_PERIOD ?= 1.45
 
 .PHONY: all pnr post_sta post_fm post_gls calibre_drc calibre_lvs gui clean
 
@@ -24,7 +25,7 @@ post_fm:
 
 post_gls:
 	mkdir -p logs tb
-	bash scripts/run_post_gls_vcs.sh
+	CLK_PERIOD=$(CLK_PERIOD) bash scripts/run_post_gls_vcs.sh
 
 calibre_drc:
 	mkdir -p logs reports calibre

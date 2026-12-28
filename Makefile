@@ -7,7 +7,7 @@
 CLK_PERIOD_MAX ?= 1.45
 CLK_PERIOD_PWR ?= 1.45
 SYN_MODE       ?= min_power
-CORE_UTIL      ?= 0.88
+CORE_UTIL      ?= 0.78
 SIM_WORK       ?= work
 
 RTL_SRCS = \
@@ -100,8 +100,8 @@ syn_sta:
 	$(MAKE) -C syn sta SYN_MODE=min_power
 
 syn_gls:
-	$(MAKE) -C syn gls_vcs SYN_MODE=max_freq
-	$(MAKE) -C syn gls_vcs SYN_MODE=min_power
+	$(MAKE) -C syn gls_vcs SYN_MODE=max_freq CLK_PERIOD=$(CLK_PERIOD_MAX)
+	$(MAKE) -C syn gls_vcs SYN_MODE=min_power CLK_PERIOD=$(CLK_PERIOD_PWR)
 
 syn: freq_sweep syn_max_freq syn_min_power syn_fm syn_sta syn_gls
 
@@ -118,7 +118,7 @@ post_fm:
 	$(MAKE) -C pnr post_fm SYN_MODE=$(SYN_MODE)
 
 post_gls:
-	$(MAKE) -C pnr post_gls SYN_MODE=$(SYN_MODE)
+	$(MAKE) -C pnr post_gls SYN_MODE=$(SYN_MODE) CLK_PERIOD=$(CLK_PERIOD_PWR)
 
 pnr_gui:
 	$(MAKE) -C pnr gui SYN_MODE=$(SYN_MODE)

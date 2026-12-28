@@ -2,7 +2,13 @@
 `default_nettype wire
 
 module gls_tb;
-    localparam real CLK_PERIOD = 10.0;
+`ifdef CLK_PERIOD
+    parameter real CLK_PERIOD = `CLK_PERIOD;
+`else
+    parameter real CLK_PERIOD = 1.45;
+`endif
+    localparam real T_IN  = 0.20 * CLK_PERIOD;
+    localparam real T_CHK = 0.80 * CLK_PERIOD;
 
     reg         clk;
     reg         rst_n;
@@ -50,21 +56,25 @@ module gls_tb;
         reg   [14:0]    tx_pld;
         reg             exp_hv, exp_he, exp_pv, exp_pe;
         begin
-            // Cycle 0: Drive tx_start and payload data on negedge
-            @(negedge clk);
+            // Cycle 0: Drive tx_start and payload data at 0.20 * CLK_PERIOD after posedge
+            #(T_IN);
             tx_data  = pkt_data;
             tx_start = 1'b1;
             err_mask = 15'd0;
 
             // Cycle 1: TX samples data_in, outputs HDR on tx_link_out after posedge
             @(posedge clk);
-            @(negedge clk);
+            #(T_IN);
             tx_start = 1'b0;
             err_mask = hdr_err;
 
-            // Cycle 2: TX outputs PAYLOAD; RX evaluates HDR on this posedge
+            // Cycle 2: RX captures HDR at posedge; TX begins driving PAYLOAD.
+            // Switch err_mask to pld_err after input delay (past RX hold time),
+            // then sample registered HDR outputs & tx_pld at 0.80 * CLK_PERIOD.
             @(posedge clk);
-            @(negedge clk);
+            #(T_IN);
+            err_mask = pld_err;
+            #(T_CHK - T_IN);
             tx_pld   = tx_link_out;
             exp_hv   = (hdr_err == 15'd0);
             exp_he   = (hdr_err != 15'd0);
@@ -75,13 +85,12 @@ module gls_tb;
                          name, rx_valid, exp_hv, rx_error, exp_he, $time);
                 fail_cnt = fail_cnt + 1;
             end
-            // Apply payload error mask after sampling HDR response
-            err_mask = pld_err;
 
             // Cycle 3: RX evaluates PAYLOAD on this posedge
             @(posedge clk);
-            @(negedge clk);
+            #(T_IN);
             err_mask = 15'd0;
+            #(T_CHK - T_IN);
             if (hdr_err != 15'd0) begin
                 exp_pv = 1'b0;
                 exp_pe = 1'b0;
@@ -119,7 +128,7 @@ module gls_tb;
         tx_data  = 11'd0;
         err_mask = 15'd0;
         repeat (3) @(posedge clk);
-        @(negedge clk);
+        #(T_IN);
         rst_n = 1'b1;
         @(posedge clk);
 

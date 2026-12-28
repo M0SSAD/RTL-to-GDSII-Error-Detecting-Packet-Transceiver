@@ -37,7 +37,7 @@ gls_questa:
 
 gls_vcs:
 	mkdir -p logs tb
-	SYN_MODE=$(SYN_MODE) bash scripts/run_gls_vcs.sh
+	SYN_MODE=$(SYN_MODE) CLK_PERIOD=$(if $(CLK_PERIOD),$(CLK_PERIOD),$(if $(filter min_power,$(SYN_MODE)),$(CLK_PERIOD_PWR),$(CLK_PERIOD_MAX))) bash scripts/run_gls_vcs.sh
 
 clean:
 	rm -rf work work_gls netlist sdf ddc reports logs csrc simv* *.mr *.pvl *.syn *.svf command.log default.svf filenames.log
