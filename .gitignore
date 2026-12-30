@@ -1,6 +1,8 @@
 # QuestaSim / ModelSim / VCS simulation caches & waveforms
 work/
 work_gls/
+syn/tb/
+pnr/tb/
 transcript
 modelsim.ini
 *.vcd

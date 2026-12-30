@@ -146,8 +146,9 @@ save_mw_cel -as 03_powerplan
 # ------------------------------------------------------------------------------
 set_ignored_layers -max_routing_layer metal6
 set_fix_hold [all_clocks]
-# Add +35 ps hold guardband over the 0.05 ns signoff SDC hold uncertainty during opt
-set_clock_uncertainty -hold 0.085 [get_clocks clk]
+# Add +25 ps setup & +35 ps hold guardband over signoff SDC (0.15 / 0.05 ns) during opt
+set_clock_uncertainty -setup 0.175 [get_clocks clk]
+set_clock_uncertainty -hold  0.085 [get_clocks clk]
 
 place_opt -effort high -congestion
 
@@ -176,6 +177,7 @@ route_zrt_auto
 route_opt -incremental
 psynopt -only_hold_time -congestion
 catch {focal_opt -hold_endpoints all}
+catch {focal_opt -setup_endpoints all}
 route_zrt_detail -incremental true
 
 report_placement_utilization -verbose > [file join $PNR_DIR reports placement_utilization_pre_filler.rpt]
@@ -190,8 +192,9 @@ derive_pg_connection -power_net VDD -ground_net VSS -tie
 
 route_zrt_detail -incremental true
 
-# Restore signoff hold uncertainty before exporting SDF/SDC and final reports
-set_clock_uncertainty -hold 0.05 [get_clocks clk]
+# Restore signoff setup/hold uncertainty before exporting SDF/SDC and final reports
+set_clock_uncertainty -setup 0.15 [get_clocks clk]
+set_clock_uncertainty -hold  0.05 [get_clocks clk]
 
 save_mw_cel -as 06_routed
 save_mw_cel

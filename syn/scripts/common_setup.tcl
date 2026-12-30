@@ -11,12 +11,16 @@ set SCRIPT_DIR [file normalize [file dirname [info script]]]
 set SYN_DIR    [file normalize [file join $SCRIPT_DIR ..]]
 set PROJ_ROOT  [file normalize [file join $SYN_DIR ..]]
 
-# Allow overriding PDK_DIR via environment variable; otherwise expect it extracted
-# next to the repo at ../../standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12
+# Resolve PDK_DIR: env override -> sibling standard_cell_libraries -> /home/standard_cell_libraries
+set LOCAL_PDK_DIR [file normalize [file join $PROJ_ROOT .. standard_cell_libraries NangateOpenCellLibrary_PDKv1_3_v2010_12]]
+set VM_PDK_DIR    "/home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12"
+
 if {[info exists ::env(PDK_DIR)] && $::env(PDK_DIR) ne ""} {
     set PDK_DIR [file normalize $::env(PDK_DIR)]
+} elseif {[file exists $LOCAL_PDK_DIR]} {
+    set PDK_DIR $LOCAL_PDK_DIR
 } else {
-    set PDK_DIR [file normalize [file join $PROJ_ROOT .. standard_cell_libraries NangateOpenCellLibrary_PDKv1_3_v2010_12]]
+    set PDK_DIR $VM_PDK_DIR
 }
 
 set NLDM_DIR    [file join $PDK_DIR lib Front_End Liberty NLDM]

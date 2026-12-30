@@ -9,15 +9,15 @@ module gls_tb;
 `endif
     localparam real T_IN  = 0.20 * CLK_PERIOD;
     localparam real T_CHK = 0.80 * CLK_PERIOD;
+    localparam real T_RST = 0.76 * CLK_PERIOD;
 
     reg         clk;
     reg         rst_n;
     reg         tx_start;
     reg  [10:0] tx_data;
-    reg  [14:0] err_mask;
+    reg  [14:0] rx_link_in;
     wire        tx_busy;
     wire [14:0] tx_link_out;
-    wire [14:0] rx_link_in = tx_link_out ^ err_mask;
     wire [10:0] rx_data;
     wire        rx_valid;
     wire        rx_error;
@@ -53,31 +53,37 @@ module gls_tb;
         input [14:0]    hdr_err;
         input [14:0]    pld_err;
         input [8*32-1:0] name;
+        reg   [14:0]    tx_hdr;
         reg   [14:0]    tx_pld;
         reg             exp_hv, exp_he, exp_pv, exp_pe;
         begin
             // Cycle 0: Drive tx_start and payload data at 0.20 * CLK_PERIOD after posedge
             #(T_IN);
-            tx_data  = pkt_data;
-            tx_start = 1'b1;
-            err_mask = 15'd0;
+            tx_data    = pkt_data;
+            tx_start   = 1'b1;
+            rx_link_in = 15'd0;
 
-            // Cycle 1: TX samples data_in, outputs HDR on tx_link_out after posedge
+            // Cycle 1: TX samples data_in, outputs HDR on tx_link_out; capture at T_CHK
             @(posedge clk);
             #(T_IN);
             tx_start = 1'b0;
-            err_mask = hdr_err;
+            #(T_CHK - T_IN);
+            tx_hdr   = tx_link_out;
 
-            // Cycle 2: RX captures HDR at posedge; TX begins driving PAYLOAD.
-            // Switch err_mask to pld_err after input delay (past RX hold time),
-            // then sample registered HDR outputs & tx_pld at 0.80 * CLK_PERIOD.
+            // Cycle 2: Drive HDR (with optional error) on rx_link_in at T_IN; capture TX PAYLOAD at T_CHK
             @(posedge clk);
             #(T_IN);
-            err_mask = pld_err;
+            rx_link_in = tx_hdr ^ hdr_err;
             #(T_CHK - T_IN);
-            tx_pld   = tx_link_out;
-            exp_hv   = (hdr_err == 15'd0);
-            exp_he   = (hdr_err != 15'd0);
+            tx_pld     = tx_link_out;
+
+            // Cycle 3: RX captures HDR at posedge; drive PAYLOAD at T_IN; check HDR outputs at T_CHK
+            @(posedge clk);
+            #(T_IN);
+            rx_link_in = tx_pld ^ pld_err;
+            #(T_CHK - T_IN);
+            exp_hv     = (hdr_err == 15'd0);
+            exp_he     = (hdr_err != 15'd0);
             if (rx_valid === exp_hv && rx_error === exp_he) begin
                 pass_cnt = pass_cnt + 1;
             end else begin
@@ -86,10 +92,10 @@ module gls_tb;
                 fail_cnt = fail_cnt + 1;
             end
 
-            // Cycle 3: RX evaluates PAYLOAD on this posedge
+            // Cycle 4: RX evaluates PAYLOAD at posedge; check PLD outputs at T_CHK
             @(posedge clk);
             #(T_IN);
-            err_mask = 15'd0;
+            rx_link_in = 15'd0;
             #(T_CHK - T_IN);
             if (hdr_err != 15'd0) begin
                 exp_pv = 1'b0;
@@ -123,14 +129,14 @@ module gls_tb;
         fd = $fopen("tb/gls_results.csv", "w");
         $fwrite(fd, "test_name,data_in,tx_codeword,err_mask,rx_data,rx_valid,rx_error\n");
 
-        rst_n    = 1'b0;
-        tx_start = 1'b0;
-        tx_data  = 11'd0;
-        err_mask = 15'd0;
+        rst_n      = 1'b0;
+        tx_start   = 1'b0;
+        tx_data    = 11'd0;
+        rx_link_in = 15'd0;
         repeat (3) @(posedge clk);
-        #(T_IN);
+        #(T_RST);
         rst_n = 1'b1;
-        @(posedge clk);
+        repeat (2) @(posedge clk);
 
         // Clean packet cases
         run_pkt(11'h000, 15'd0,    15'd0,    "Clean_Zero");
