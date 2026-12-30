@@ -11,11 +11,13 @@ High-speed serial and wireless physical links are vulnerable to channel noise th
 - Appends **4 systematic Hamming (15,11) parity bits** capable of **single-bit and double-bit error detection** (`SECDED`-class detection without correction);
 - Synchronizes on a fixed Start-of-Frame header on the receiver side, validates both header and payload syndromes independently, and prevents false re-triggering even when payload data equals the header pattern (`11'h7EB`).
 
-**Target Technology & Signoff Corners:**
+**Target Technology & 5-Corner Signoff PVT Suite:**
 - **PDK:** Nangate 45nm Open Cell Library (`FreePDK45`, 10-metal stack, standard-cell row height `1.40 um`, site width `0.19 um`)
 - **Slow (WC Setup):** `NangateOpenCellLibrary_ss0p95v125c.db` (`0.95 V`, `125 °C`)
+- **Worst-Low (Cold Slow):** `NangateOpenCellLibrary_ss0p95vn40c.db` (`0.95 V`, `-40 °C`)
 - **Typical (Nominal):** `NangateOpenCellLibrary_tt1p1v25c.db` (`1.10 V`, `25 °C`)
-- **Fast (BC Hold):** `NangateOpenCellLibrary_ff1p25v0c.db` (`1.25 V`, `0 °C`)
+- **Fast (0 °C):** `NangateOpenCellLibrary_ff1p25v0c.db` (`1.25 V`, `0 °C`)
+- **Low-Temp (BC Hold):** `NangateOpenCellLibrary_ff1p25vn40c.db` (`1.25 V`, `-40 °C`, used as `-min_version` hold corner in DC and ICC)
 
 ---
 
@@ -134,12 +136,12 @@ Synthesis was executed in **Synopsys Design Compiler (`G-2012.06-SP2`)** using [
 | `1.200` | `833.33` | `-0.1689` | `1.3689` | `730.53` | `405.38` | Violated |
 
 ### 5.2 High-Speed (`max_freq`) vs. Low-Power (`min_power`) Synthesis at `1.45 ns` (`689.66 MHz`)
-- **`max_freq`:** Baseline `compile_ultra -no_autoungroup` $\rightarrow$ **`377.99 um^2`** (`184` leaf cells), **`230.31 uW`** total power (`4.71 uW` leakage).
-- **`min_power`:** Enabled `set_max_dynamic_power 0`, `set_max_leakage_power 0`, and integrated clock gating (`compile_ultra -gate_clock`) $\rightarrow$ gated **15/38 registers (`39.47%`)** via `SNPS_CLOCK_GATE_HIGH_tx_fsm` (`CLKGATETST_X8`), reducing cell count to `170`, cutting total area by **5.7%** (**`356.44 um^2`**), total power by **6.6%** (**`215.07 uW`**, `tx_fsm` down **16.1%**), and leakage by **4.5%** (**`4.50 uW`**) at the exact same `689.66 MHz` speed.
+- **`max_freq`:** Baseline `compile_ultra -no_autoungroup` (with `-40 °C low_temp` hold fixing and `CLKGATETST_X8` banned for MPW) $\rightarrow$ **`396.34 um^2`** (`190` leaf cells), **`240.22 uW`** total power (`5.35 uW` leakage).
+- **`min_power`:** Enabled `set_max_dynamic_power 0`, `set_max_leakage_power 0`, and integrated clock gating (`compile_ultra -gate_clock`) $\rightarrow$ gated **15/38 registers (`39.47%`)** via `SNPS_CLOCK_GATE_HIGH_tx_fsm` (`CLKGATETST_X1`), reducing cell count to `170`, cutting total area by **10.1%** (**`356.44 um^2`**), total power by **10.5%** (**`215.07 uW`**), and leakage by **15.9%** (**`4.50 uW`**) at the exact same `689.66 MHz` speed.
 - **Pre-Layout Signoff (Both Modes):**
-  - **PrimeTime 3-Corner STA (`slow`, `typical`, `fast`):** **ALL PASS** (`0` setup/hold violations).
+  - **PrimeTime 5-Corner STA (`slow`, `worst_low`, `typical`, `fast`, `low_temp`):** **0 setup/hold violations across all 5 corners** (only pre-CTS `rst_n` `dont_touch` fanout `38 > 16`, flagged as `DRC_VIOL` and buffered cleanly during PnR).
   - **Formality Equivalence (`fm_shell`):** **`SUCCEEDED`** — **`67/67` passing points** (`29` primary outputs + `38` flip-flops, `0` failing).
-  - **VCS (`H-2013.06`) SDF Gate-Level Simulation:** **`GLS TB: PASS=28 FAIL=0`** with zero annotation errors.
+  - **VCS (`H-2013.06`) At-Speed `1.45 ns` SDF GLS (Max & Min SDF):** **`GLS TB: PASS=28 FAIL=0`** on **both** `max` and `min` SDF corners for both modes, with `0` annotation errors and `0` timing check violations.
 
 | Synthesized Schematic (`transceiver_top`) | Formal Equivalence (`67/67` Passing) | SDF Gate-Level Simulation (`PASS=28`) |
 | :---: | :---: | :---: |
@@ -149,24 +151,28 @@ Synthesis was executed in **Synopsys Design Compiler (`G-2012.06-SP2`)** using [
 
 ## 6. Part IV: Placement & Routing and Post-Layout Signoff
 
-Physical implementation was performed in **Synopsys IC Compiler (`G-2012.06-ICC-SP2`)** starting from the clock-gated `min_power` netlist (`1.45 ns` / `689.66 MHz`) at **`CORE_UTIL=0.88`**:
+Physical implementation was performed in **Synopsys IC Compiler (`G-2012.06-ICC-SP2`)** starting from the clock-gated `min_power` netlist (`1.45 ns` / `689.66 MHz`) at **`CORE_UTIL=0.78`**:
 
-1. **Floorplan & Power Grid:** Compact **`19.95 um x 19.60 um`** core (`391.02 um^2`, **14 horizontal rows**, `1470` placement sites) with `2.0 um` ring channels giving a **`23.95 um x 23.60 um`** die (**`565.22 um^2`**). Built `metal3` (H) / `metal4` (V) `VDD`/`VSS` power rings (`0.25 um` wide), a centered vertical `metal4` strap pair, and 14 `metal1` standard-cell rails.
-2. **Placement (`place_opt`):** Achieved **`91.09%` pre-filler standard-cell utilization** (`1339/1470` sites, `173` cells, `356.17 um^2` cell area).
-3. **Clock Tree Synthesis (`clock_opt`):** Synthesized a balanced clock tree using **4 `CLKBUF` cells** (`5.054 um^2`) feeding 38 sinks with **`81.2 ps` skew**, `81.9 ps` longest path, and `0` clock DRC violations.
-4. **Routing & Fillers (`route_opt` + `insert_stdcell_filler`):** Zroute completed all 215 nets across `metal1`–`metal5` (`1659 um` total wirelength, `1175` vias) with 113 `FILLCELL` instances (`6` `FILLCELL_X4` + `107` `FILLCELL_X2`) and `0` open/short errors.
+1. **Floorplan & Power Grid:** Compact **`21.28 um x 21.00 um`** core (`446.88 um^2`, **15 horizontal rows**, `1680` placement sites) with `2.0 um` ring channels giving a **`25.28 um x 25.00 um`** die (**`632.00 um^2`**). Built `metal3` (H) / `metal4` (V) `VDD`/`VSS` power rings (`0.25 um` wide), a centered vertical `metal4` strap pair, and 15 `metal1` standard-cell rails.
+2. **Placement (`place_opt`):** Achieved **`83.27%` pre-filler standard-cell utilization** (`1399/1680` sites; `82.80%` non-fixed, `185` cells, `372.13 um^2` cell area) with `+25 ps` setup and `+35 ps` hold optimization guardbands.
+3. **Clock Tree Synthesis (`clock_opt`):** Synthesized a balanced clock tree using **7 `CLKBUF` cells** (`8` total clock cells incl. `CLKGATETST_X4`, `6.916 um^2` buffer area) feeding 38 sinks with **`27.3 ps` skew**, `0.1576 ns` longest path, and `0` clock DRC violations.
+4. **Routing & Fillers (`route_opt` + `insert_stdcell_filler`):** Zroute completed all 227 nets across `metal1`–`metal5` (`1919 um` total wirelength, `1329` vias) with 188 `FILLCELL` instances (`31` `FILLCELL_X4` + `157` `FILLCELL_X2`) and `0` open/short errors.
 5. **Post-Layout Verification & Extraction:**
    - **Synopsys Hercules DRC (`icc_verify_drc_nodensity.rpt`):** **`No DRC error is reported!`**
    - **Synopsys ICC LVS (`icc_verify_lvs.rpt`):** **`0` Floating Nets, `0` Short Nets, `0` Open Nets, `0` Electrical Equivalent Errors**
-   - **RC Extraction (TLU+ `Cmax`/`Cmin`):** Exported `transceiver_top.spef` (`.max`/`.min`), `transceiver_top_pnr.v`, `transceiver_top_lvs.v`, `transceiver_top_pnr.sdf`, `transceiver_top.def`, and `transceiver_top.gds`.
-   - **PrimeTime Post-Layout 3-Corner STA (with SPEF & propagated clock):**
-     - `slow` (`0.95 V, 125 °C`): Setup **`+0.0720 ns`**, Hold **`+0.1449 ns`** $\rightarrow$ **PASS** (effective post-layout $f_{\max} = \mathbf{725.69\text{ MHz}}$)
-     - `typical` (`1.10 V, 25 °C`): Setup **`+0.7250 ns`**, Hold **`+0.0448 ns`** $\rightarrow$ **PASS**
-     - `fast` (`1.25 V, 0 °C`): Setup **`+0.8286 ns`**, Hold **`+0.0035 ns`** $\rightarrow$ **PASS**
+   - **Synopsys ICC PG Verification (`icc_verify_pg_nets.rpt`):** **`Checked 2 nets, 0 have Errors`**
+   - **RC Extraction (TLU+ `Cmax`/`Cmin`):** Exported `transceiver_top.spef` (`.max`/`.min`, `225/226 = 99.6%` annotated), `transceiver_top_pnr.v`, `transceiver_top_lvs.v`, `transceiver_top_pnr.sdf`, `transceiver_top.def`, and `transceiver_top.gds`.
+   - **PrimeTime Post-Layout 5-Corner STA (with SPEF & propagated clock):**
+     - `slow` (`0.95 V, 125 °C`): Setup **`+0.0317 ns`**, Hold **`+0.0512 ns`** $\rightarrow$ **PASS** (effective post-layout $f_{\max} = \mathbf{705.07\text{ MHz}}$)
+     - `worst_low` (`0.95 V, -40 °C`): Setup **`+0.7172 ns`**, Hold **`+0.1034 ns`** $\rightarrow$ **PASS**
+     - `typical` (`1.10 V, 25 °C`): Setup **`+0.6979 ns`**, Hold **`+0.1130 ns`** $\rightarrow$ **PASS**
+     - `fast` (`1.25 V, 0 °C`): Setup **`+0.8123 ns`**, Hold **`+0.0542 ns`** $\rightarrow$ **PASS**
+     - `low_temp` (`1.25 V, -40 °C`): Setup **`+0.8461 ns`**, Hold **`+0.0374 ns`** $\rightarrow$ **PASS**
+     - **0 constraint violations** across ICC and all 5 PrimeTime corners (`0` MPW, `0` `max_fanout`, `0` `max_transition`, `0` `max_capacitance`).
    - **Post-Layout Formality:** **`SUCCEEDED` (`67/67` passing, `0` failing)**
-   - **Post-Layout VCS SDF GLS:** **`GLS TB: PASS=28 FAIL=0`**
+   - **Post-Layout VCS At-Speed `1.45 ns` SDF GLS (Max & Min SDF):** **`GLS TB: PASS=28 FAIL=0`** on both corners, `0` timing check violations.
 
-| Floorplan & Power Grid (`03_powerplan`) | Placement (`04_placed`, `91.09%`) | Final Routed Layout (`06_routed`) |
+| Floorplan & Power Grid (`03_powerplan`) | Placement (`04_placed`, `83.27%`) | Final Routed Layout (`06_routed`) |
 | :---: | :---: | :---: |
 | ![Powerplan](Screenshots/Powerplan.png) | ![Placement](Screenshots/Placed.png) | ![Final Routed Layout](Screenshots/routed.png) |
 
@@ -177,18 +183,21 @@ Physical implementation was performed in **Synopsys IC Compiler (`G-2012.06-ICC-
 | Metric | Pre-Layout (`max_freq`) | Pre-Layout (`min_power`) | Post-Layout (`PnR Final`) |
 | :--- | :---: | :---: | :---: |
 | **Target Clock / Frequency** | `1.45 ns` (`689.66 MHz`) | `1.45 ns` (`689.66 MHz`) | **`1.45 ns` (`689.66 MHz`)** |
-| **Slow Corner STA (Setup / Hold)** | `+0.0102` / `+0.2025 ns` (`PASS`) | `+0.0099` / `+0.2025 ns` (`PASS`) | **`+0.0720` / `+0.1449 ns` (`PASS`)** |
-| **Typical Corner STA (Setup / Hold)** | `+0.5462` / `+0.0990 ns` (`PASS`) | `+0.5310` / `+0.0966 ns` (`PASS`) | **`+0.7250` / `+0.0448 ns` (`PASS`)** |
-| **Fast Corner STA (Setup / Hold)** | `+0.6432` / `+0.0472 ns` (`PASS`) | `+0.6291` / `+0.0439 ns` (`PASS`) | **`+0.8286` / `+0.0035 ns` (`PASS`)** |
-| **Total Power (`0.95V, 125C`)** | `230.31 uW` (`4.71 uW` leak) | `215.07 uW` (`4.50 uW` leak) | **`237.38 uW` (`4.38 uW` leak)** |
-| **Clock Gating / CTS** | `0` ICGs / Ideal clock | `1` ICG (`15/38` regs) / Ideal | **`1` ICG + `4` `CLKBUF`s (`81.2 ps` skew)** |
-| **Standard-Cell Area** | `377.99 um^2` (`184` cells) | `356.44 um^2` (`170` cells) | **`356.17 um^2` (`173` cells)** |
-| **Core Area & Utilization** | N/A | N/A | **`391.02 um^2` (`91.09%`, 14 rows)** |
-| **Total Chip Die Area** | N/A | N/A | **`565.22 um^2` (`23.95 x 23.60 um`)** |
-| **Signal Wirelength** | N/A | N/A | **`1659 um` (`metal1`–`metal5`, `1175` vias)** |
-| **DRC / LVS / Zroute** | N/A | N/A | **`0` Hercules DRC / `0` LVS / `0` Route** |
+| **Slow Corner STA (`ss0p95v125c`)** | `+0.0050` / `+0.2025 ns` | `+0.0099` / `+0.2025 ns` | **`+0.0317` / `+0.0512 ns` (`PASS`)** |
+| **Worst-Low STA (`ss0p95vn40c`)** | `+0.5353` / `+0.0885 ns` | `+0.5294` / `+0.0854 ns` | **`+0.7172` / `+0.1034 ns` (`PASS`)** |
+| **Typical Corner STA (`tt1p1v25c`)** | `+0.5345` / `+0.0990 ns` | `+0.5310` / `+0.0966 ns` | **`+0.6979` / `+0.1130 ns` (`PASS`)** |
+| **Fast Corner STA (`ff1p25v0c`)** | `+0.6348` / `+0.0472 ns` | `+0.6291` / `+0.0439 ns` | **`+0.8123` / `+0.0542 ns` (`PASS`)** |
+| **Low-Temp STA (`ff1p25vn40c`)** | `+0.6599` / `+0.0309 ns` | `+0.6527` / `+0.0279 ns` | **`+0.8461` / `+0.0374 ns` (`PASS`)** |
+| **Constraint Violations** | `rst_n` fanout only (pre-CTS) | `rst_n` fanout only (pre-CTS) | **`0` (All 5 corners + ICC)** |
+| **Total Power (`0.95V, 125C`)** | `240.22 uW` (`5.35 uW` leak) | `215.07 uW` (`4.50 uW` leak) | **`258.61 uW` (`4.78 uW` leak)** |
+| **Clock Gating / CTS** | `0` ICGs / Ideal clock | `1` `CLKGATETST_X1` (`15/38` regs) / Ideal | **`CLKGATETST_X4` + `7` `CLKBUF`s (`27.3 ps` skew)** |
+| **Standard-Cell Area** | `396.34 um^2` (`190` cells) | `356.44 um^2` (`170` cells) | **`372.13 um^2` (`185` cells)** |
+| **Core Area & Utilization** | N/A | N/A | **`446.88 um^2` (`83.27%`, 15 rows)** |
+| **Total Chip Die Area** | N/A | N/A | **`632.00 um^2` (`25.28 x 25.00 um`)** |
+| **Signal Wirelength** | N/A | N/A | **`1919 um` (`metal1`–`metal5`, `1329` vias)** |
+| **DRC / LVS / PG / Zroute** | N/A | N/A | **`0` Hercules DRC / `0` LVS / `0` PG / `0` Route** |
 | **Formality Equivalence** | `67/67` (`SUCCEEDED`) | `67/67` (`SUCCEEDED`) | **`67/67` (`SUCCEEDED`)** |
-| **SDF Gate-Level Sim (VCS)** | `28/28` (`PASS`, pre-layout SDF) | `28/28` (`PASS`, pre-layout SDF) | **`28/28` (`PASS`, post-route SDF)** |
+| **At-Speed `1.45 ns` SDF GLS (VCS)** | `28/28` max & min (`0` viol) | `28/28` max & min (`0` viol) | **`28/28` max & min (`0` viol)** |
 
 ---
 
@@ -214,7 +223,7 @@ make help           # Show all available targets
 make sim_rtl        # Run QuestaSim RTL testbenches
 make verify_matlab  # Run MATLAB golden model & automated CSV comparison
 make syn            # Part III: frequency sweep, max_freq, min_power, Formality, STA, GLS
-make pnr_all        # Part IV: IC Compiler PnR (CORE_UTIL=0.88), SPEF STA, Formality, GLS
+make pnr_all        # Part IV: IC Compiler PnR (CORE_UTIL=0.78), 5-corner SPEF STA, Formality, GLS
 make summary        # Print consolidated verification & PPA summary
 make all            # Run complete RTL-to-GDSII flow end-to-end
 ```

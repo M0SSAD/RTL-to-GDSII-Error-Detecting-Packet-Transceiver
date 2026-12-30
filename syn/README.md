@@ -30,11 +30,11 @@ make syn_min_power CLK_PERIOD_PWR=1.45
 make fm SYN_MODE=max_freq
 make fm SYN_MODE=min_power
 
-# 5. Multi-corner Static Timing Analysis (PrimeTime: slow, typical, fast)
+# 5. Multi-corner Static Timing Analysis (PrimeTime: slow, worst_low, typical, fast, low_temp)
 make sta SYN_MODE=max_freq
 make sta SYN_MODE=min_power
 
-# 6. Gate-Level Simulation with SDF back-annotation (VCS H-2013.06 or QuestaSim)
+# 6. At-speed 1.45 ns Gate-Level Simulation with max & min SDF (VCS H-2013.06 or QuestaSim)
 make gls_vcs SYN_MODE=max_freq
 make gls_vcs SYN_MODE=min_power
 ```
@@ -43,13 +43,17 @@ make gls_vcs SYN_MODE=min_power
 
 | Metric | `max_freq` (Baseline) | `min_power` (Clock-Gated) |
 | :--- | :---: | :---: |
-| **Cell Area** | `377.99 um^2` (`184` cells) | `356.44 um^2` (`170` cells, 15/38 regs gated) |
-| **Total Power (`0.95V, 125C`)** | `230.31 uW` (`4.71 uW` leak) | `215.07 uW` (`4.50 uW` leak) |
-| **Slow STA (Setup / Hold)** | `+0.0102 ns` / `+0.2025 ns` (`PASS`) | `+0.0099 ns` / `+0.2025 ns` (`PASS`) |
-| **Typical STA (Setup / Hold)** | `+0.5462 ns` / `+0.0990 ns` (`PASS`) | `+0.5310 ns` / `+0.0966 ns` (`PASS`) |
-| **Fast STA (Setup / Hold)** | `+0.6432 ns` / `+0.0472 ns` (`PASS`) | `+0.6291 ns` / `+0.0439 ns` (`PASS`) |
+| **Cell Area** | `396.34 um^2` (`190` cells) | `356.44 um^2` (`170` cells, 15/38 regs gated via `CLKGATETST_X1`) |
+| **Total Power (`0.95V, 125C`)** | `240.22 uW` (`5.35 uW` leak) | `215.07 uW` (`4.50 uW` leak) |
+| **Slow STA (`ss0p95v125c`)** | `+0.0050 ns` / `+0.2025 ns` | `+0.0099 ns` / `+0.2025 ns` |
+| **Worst-Low STA (`ss0p95vn40c`)** | `+0.5353 ns` / `+0.0885 ns` | `+0.5294 ns` / `+0.0854 ns` |
+| **Typical STA (`tt1p1v25c`)** | `+0.5345 ns` / `+0.0990 ns` | `+0.5310 ns` / `+0.0966 ns` |
+| **Fast STA (`ff1p25v0c`)** | `+0.6348 ns` / `+0.0472 ns` | `+0.6291 ns` / `+0.0439 ns` |
+| **Low-Temp STA (`ff1p25vn40c`)** | `+0.6599 ns` / `+0.0309 ns` | `+0.6527 ns` / `+0.0279 ns` |
 | **Formality Equivalence** | `67/67` (`SUCCEEDED`) | `67/67` (`SUCCEEDED`) |
-| **SDF Gate-Level Sim (VCS)** | `28/28` (`PASS`, `FAIL=0`) | `28/28` (`PASS`, `FAIL=0`) |
+| **At-Speed `1.45 ns` SDF GLS (VCS)** | `28/28` max & min (`0` viol) | `28/28` max & min (`0` viol) |
+
+*(Note: Pre-CTS PrimeTime flags `DRC_VIOL` solely for `rst_n` `dont_touch` fanout `38 > 16`; `0` setup/hold violations exist across all 5 corners, and `rst_n` is buffered cleanly in Part IV PnR. `CLKGATETST_X8` is excluded via `set_dont_use` to prevent its slow-corner `0.833 ns` min-pulse-width violation at `1.45 ns`.)*
 
 ## 4. Deliverables Checklist for Report
 
@@ -59,11 +63,11 @@ make gls_vcs SYN_MODE=min_power
   - `reports/min_power/qor.rpt`, `timing_setup.rpt`, `timing_hold.rpt`, `area.rpt`, `power.rpt`, `clock_gating.rpt`
 - **Multi-Corner Timing Analysis**:
   - `reports/<mode>/sta_corner_summary.txt`
-  - `reports/<mode>/sta_{slow,typical,fast}_{setup,hold,constraints}.rpt`
+  - `reports/<mode>/sta_{slow,worst_low,typical,fast,low_temp}_{setup,hold,constraints}.rpt`
 - **Formal Verification**:
   - `reports/<mode>/fm_status.rpt`, `fm_matched.rpt`, `fm_unmatched.rpt`, `fm_passing_points.rpt`, `fm_failing_points.rpt`
 - **Gate-Level Simulation Waveforms**:
-  - `tb/gls_tb.vcd` / `logs/gls_sim_<mode>.log`
+  - `tb/gls_tb.vcd` / `logs/gls_sim_<mode>_{max,min}.log`
 - **Synthesized Schematics**:
   Launch `design_vision` and load the target/link libraries before reading `.ddc`:
   ```tcl

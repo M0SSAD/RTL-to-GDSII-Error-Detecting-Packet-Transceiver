@@ -18,15 +18,15 @@ Run all commands from inside `RTL-to-GDSII-Error-Detecting-Packet-Transceiver/pn
 
 ```bash
 # 1. Placement & Routing + Hercules DRC + ICC LVS + SPEF RC extraction + GDSII export
-make pnr CORE_UTIL=0.88
+make pnr CORE_UTIL=0.78
 
-# 2. Post-layout multi-corner STA with extracted SPEF (slow, typical, fast)
+# 2. Post-layout 5-corner STA with extracted SPEF (slow, worst_low, typical, fast, low_temp)
 make post_sta
 
 # 3. Post-layout Formal Verification (ensure VM network eth0 is connected!)
 make post_fm
 
-# 4. Post-layout Gate-Level Simulation with post-route SDF (VCS H-2013.06)
+# 4. Post-layout at-speed 1.45 ns Gate-Level Simulation with max & min SDF (VCS H-2013.06)
 make post_gls
 
 # 5. Inspect & screenshot layout stages (02_floorplan .. 06_routed) in Milkyway GUI
@@ -42,17 +42,20 @@ make gui
 | Metric | Pre-Layout (`min_power`) | **Post-Layout (Final PnR)** |
 | :--- | :---: | :---: |
 | **Clock Period / Frequency** | `1.45 ns` (`689.66 MHz`) | **`1.45 ns` (`689.66 MHz`)** |
-| **Slow STA (Setup / Hold)** | `+0.0099 ns` / `+0.2025 ns` (`PASS`) | **`+0.0720 ns` / `+0.1449 ns` (`PASS`)** |
-| **Typical STA (Setup / Hold)** | `+0.5310 ns` / `+0.0966 ns` (`PASS`) | **`+0.7250 ns` / `+0.0448 ns` (`PASS`)** |
-| **Fast STA (Setup / Hold)** | `+0.6291 ns` / `+0.0439 ns` (`PASS`) | **`+0.8286 ns` / `+0.0035 ns` (`PASS`)** |
-| **Total Power (`0.95V, 125C`)** | `215.07 uW` (`4.50 uW` leak) | **`237.38 uW` (`4.38 uW` leak)** |
-| **Standard-Cell Area** | `356.44 um^2` (`170` cells) | **`356.17 um^2` (`173` cells, incl. 4 CTS buffers)** |
-| **Core Area / Utilization** | — | **`391.02 um^2` (`91.09%`, 14 rows)** |
-| **Total Die Area** | — | **`565.22 um^2` (`23.95 x 23.60 um`)** |
-| **Clock Tree Skew** | Ideal (`0` buffers) | **`81.2 ps` (4 `CLKBUF`s, `0` DRC)** |
-| **DRC / LVS / Route** | — | **`0` Hercules DRC / `0` LVS / `0` Route viols** |
+| **Slow STA (`ss0p95v125c`)** | `+0.0099 ns` / `+0.2025 ns` | **`+0.0317 ns` / `+0.0512 ns` (`PASS`)** |
+| **Worst-Low STA (`ss0p95vn40c`)** | `+0.5294 ns` / `+0.0854 ns` | **`+0.7172 ns` / `+0.1034 ns` (`PASS`)** |
+| **Typical STA (`tt1p1v25c`)** | `+0.5310 ns` / `+0.0966 ns` | **`+0.6979 ns` / `+0.1130 ns` (`PASS`)** |
+| **Fast STA (`ff1p25v0c`)** | `+0.6291 ns` / `+0.0439 ns` | **`+0.8123 ns` / `+0.0542 ns` (`PASS`)** |
+| **Low-Temp STA (`ff1p25vn40c`)** | `+0.6527 ns` / `+0.0279 ns` | **`+0.8461 ns` / `+0.0374 ns` (`PASS`)** |
+| **Constraint Violations** | `rst_n` fanout only (pre-CTS) | **`0` (All 5 corners + ICC)** |
+| **Total Power (`0.95V, 125C`)** | `215.07 uW` (`4.50 uW` leak) | **`258.61 uW` (`4.78 uW` leak)** |
+| **Standard-Cell Area** | `356.44 um^2` (`170` cells) | **`372.13 um^2` (`185` cells, incl. 7 CTS buffers)** |
+| **Core Area / Utilization** | — | **`446.88 um^2` (`83.27%`, 15 rows)** |
+| **Total Die Area** | — | **`632.00 um^2` (`25.28 x 25.00 um`)** |
+| **Clock Tree Skew** | Ideal (`0` buffers) | **`27.3 ps` (`CLKGATETST_X4` + 7 `CLKBUF`s, `0` DRC)** |
+| **DRC / LVS / PG / Route** | — | **`0` Hercules DRC / `0` LVS / `0` PG / `0` Route viols** |
 | **Formality Equivalence** | `67/67` (`SUCCEEDED`) | **`67/67` (`SUCCEEDED`)** |
-| **SDF Gate-Level Sim (VCS)** | `28/28` (`PASS`) | **`28/28` (`PASS`, post-route SDF)** |
+| **At-Speed `1.45 ns` SDF GLS (VCS)** | `28/28` max & min (`0` viol) | **`28/28` max & min (`0` viol)** |
 
 ## 4. Deliverables Checklist for Report
 
