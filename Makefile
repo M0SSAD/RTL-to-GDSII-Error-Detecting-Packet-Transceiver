@@ -45,11 +45,11 @@ help:
 	@echo "   syn_max_freq  : Run DC synthesis for max frequency (CLK_PERIOD_MAX=$(CLK_PERIOD_MAX))"
 	@echo "   syn_min_power : Run DC low-power synthesis w/ clock gating (CLK_PERIOD_PWR=$(CLK_PERIOD_PWR))"
 	@echo "   syn_fm        : Run Formality equivalence check on synthesized netlists"
-	@echo "   syn_sta       : Run PrimeTime pre-layout 3-corner STA"
+	@echo "   syn_sta       : Run PrimeTime pre-layout 5-corner STA"
 	@echo "   syn_gls       : Run VCS gate-level simulation with pre-layout SDF"
 	@echo "   syn           : Run complete Part III synthesis + verification flow"
 	@echo "   pnr           : Run IC Compiler PnR, RC extraction (SPEF), and GDSII export"
-	@echo "   post_sta      : Run PrimeTime post-layout 3-corner STA with extracted SPEF"
+	@echo "   post_sta      : Run PrimeTime post-layout 5-corner STA with extracted SPEF"
 	@echo "   post_fm       : Run Formality RTL vs post-layout PnR netlist check"
 	@echo "   post_gls      : Run VCS post-layout GLS with post-route SDF"
 	@echo "   pnr_gui       : Open finished Milkyway layout in IC Compiler GUI"
@@ -75,9 +75,10 @@ sim_rtl: dirs
 	vsim -c -work $(SIM_WORK) gls_tb -do "run -all; quit -f"
 
 verify_matlab:
-	matlab -batch "run('matlab/hamming_golden_model.m')"
+	matlab -batch "run('matlab/hamming_golden_model.m')" || matlab -nodisplay -nosplash -r "run('matlab/hamming_golden_model.m'); exit"
 	@echo "=== MATLAB vs RTL Comparison ==="
 	@cat matlab/comparison_report.txt
+	@grep -q "0 MISMATCH" matlab/comparison_report.txt
 
 # ------------------------------------------------------------------------------
 # Part III: Synthesis, Formality, Multi-Corner STA & Pre-Layout GLS
@@ -141,7 +142,9 @@ summary:
 	@grep -E "Std cell utilization|Chip area|Site array" pnr/reports/placement_utilization_pre_filler.rpt || true
 	@cat pnr/reports/clock_tree.rpt
 	@cat pnr/reports/post_sta_corner_summary.txt
+	@cat pnr/reports/constraints.rpt
 	@cat pnr/reports/post_fm_status.rpt
+	@grep "GLS TB:" pnr/logs/post_gls_sim_max.log pnr/logs/post_gls_sim_min.log || true
 	@tail -n 10 pnr/reports/icc_verify_lvs.rpt pnr/reports/icc_verify_drc_nodensity.rpt
 
 clean_sim:

@@ -156,7 +156,7 @@ Physical implementation was performed in **Synopsys IC Compiler (`G-2012.06-ICC-
 1. **Floorplan & Power Grid:** Compact **`21.28 um x 21.00 um`** core (`446.88 um^2`, **15 horizontal rows**, `1680` placement sites) with `2.0 um` ring channels giving a **`25.28 um x 25.00 um`** die (**`632.00 um^2`**). Built `metal3` (H) / `metal4` (V) `VDD`/`VSS` power rings (`0.25 um` wide), a centered vertical `metal4` strap pair, and 15 `metal1` standard-cell rails.
 2. **Placement (`place_opt`):** Achieved **`83.27%` pre-filler standard-cell utilization** (`1399/1680` sites; `82.80%` non-fixed, `185` cells, `372.13 um^2` cell area) with `+25 ps` setup and `+35 ps` hold optimization guardbands.
 3. **Clock Tree Synthesis (`clock_opt`):** Synthesized a balanced clock tree using **7 `CLKBUF` cells** (`8` total clock cells incl. `CLKGATETST_X4`, `6.916 um^2` buffer area) feeding 38 sinks with **`27.3 ps` skew**, `0.1576 ns` longest path, and `0` clock DRC violations.
-4. **Routing & Fillers (`route_opt` + `insert_stdcell_filler`):** Zroute completed all 227 nets across `metal1`–`metal5` (`1919 um` total wirelength, `1329` vias) with 188 `FILLCELL` instances (`31` `FILLCELL_X4` + `157` `FILLCELL_X2`) and `0` open/short errors.
+4. **Routing & Fillers (`route_opt` + `insert_stdcell_filler`):** Zroute completed all 227 nets across `metal1`–`metal6` (`1919 um` total wirelength, `1329` vias) with 188 `FILLCELL` instances (`31` `FILLCELL_X4` + `157` `FILLCELL_X2`) and `0` open/short errors.
 5. **Post-Layout Verification & Extraction:**
    - **Synopsys Hercules DRC (`icc_verify_drc_nodensity.rpt`):** **`No DRC error is reported!`**
    - **Synopsys ICC LVS (`icc_verify_lvs.rpt`):** **`0` Floating Nets, `0` Short Nets, `0` Open Nets, `0` Electrical Equivalent Errors**
@@ -194,7 +194,7 @@ Physical implementation was performed in **Synopsys IC Compiler (`G-2012.06-ICC-
 | **Standard-Cell Area** | `396.34 um^2` (`190` cells) | `356.44 um^2` (`170` cells) | **`372.13 um^2` (`185` cells)** |
 | **Core Area & Utilization** | N/A | N/A | **`446.88 um^2` (`83.27%`, 15 rows)** |
 | **Total Chip Die Area** | N/A | N/A | **`632.00 um^2` (`25.28 x 25.00 um`)** |
-| **Signal Wirelength** | N/A | N/A | **`1919 um` (`metal1`–`metal5`, `1329` vias)** |
+| **Signal Wirelength** | N/A | N/A | **`1919 um` (`metal1`–`metal6`, `1329` vias)** |
 | **DRC / LVS / PG / Zroute** | N/A | N/A | **`0` Hercules DRC / `0` LVS / `0` PG / `0` Route** |
 | **Formality Equivalence** | `67/67` (`SUCCEEDED`) | `67/67` (`SUCCEEDED`) | **`67/67` (`SUCCEEDED`)** |
 | **At-Speed `1.45 ns` SDF GLS (VCS)** | `28/28` max & min (`0` viol) | `28/28` max & min (`0` viol) | **`28/28` max & min (`0` viol)** |
