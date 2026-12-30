@@ -3,41 +3,41 @@
 Report : area
 Design : transceiver_top
 Version: G-2012.06-ICC-SP2
-Date   : Sat Dec  8 08:56:38 2018
+Date   : Wed Dec 12 13:22:55 2018
 ****************************************
 
 Library(s) Used:
 
-    NangateOpenCellLibrary_ss0p95v125c (File: /home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db)
+    NangateOpenCellLibrary_ss0p95v125c (File: /home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db)
 
 Number of ports:                           60
-Number of nets:                            75
-Number of cells:                           17
-Number of combinational cells:             15
+Number of nets:                            73
+Number of cells:                           15
+Number of combinational cells:             13
 Number of sequential cells:                 0
 Number of macros:                           0
-Number of buf/inv:                         15
-Number of references:                       5
+Number of buf/inv:                         13
+Number of references:                       4
 
-Combinational area:        146.299998
-Buf/Inv area:               26.600000
-Noncombinational area:     209.874007
+Combinational area:        164.653998
+Buf/Inv area:               40.432000
+Noncombinational area:     207.480007
 Net Interconnect area:      undefined  (Wire load has zero net area)
 
-Total cell area:           356.174005
+Total cell area:           372.134005
 Total area:                 undefined
 
-Core Area:                       391
-Aspect Ratio:                 0.9825
-Utilization Ratio:            0.9079
+Core Area:                       446
+Aspect Ratio:                 0.9868
+Utilization Ratio:            0.8280
 
 
 The above information was reported from the logical library. The following are from the physical library:
 
-  Total moveable cell area: 343.4
-  Total fixed cell area: 12.8
-  Total physical cell area: 356.2
-  Core area: (20000 20000 219500 216000)
+  Total moveable cell area: 359.9
+  Total fixed cell area: 12.2
+  Total physical cell area: 372.1
+  Core area: (20000 20000 232800 230000)
 
 Hierarchical area distribution
 ------------------------------
@@ -47,15 +47,15 @@ Hierarchical area distribution
 Hierarchical cell                 Absolute   Percent  Combi-    Noncombi-  Black
                                   Total      Total    national  national   boxes   Design
 --------------------------------  ---------  -------  --------  ---------  ------  ---------------------------
-transceiver_top                    356.1740    100.0   13.8320     0.0000  0.0000  transceiver_top
-u_rx                               186.7320     52.4    0.0000     0.0000  0.0000  rx_top
-u_rx/check                          35.6440     10.0   35.6440     0.0000  0.0000  parity_checker
-u_rx/fsm                           151.0880     42.4   39.3680   111.7200  0.0000  rx_fsm
-u_tx                               155.6100     43.7    0.0000     0.0000  0.0000  tx_top
-u_tx/parity_gen                     29.2600      8.2   29.2600     0.0000  0.0000  parity_generator
-u_tx/tx_controller                 126.3500     35.5   28.1960    90.4400  0.0000  tx_fsm
-u_tx/tx_controller/clk_gate_data_input_reg    7.7140     2.2   0.0000    7.7140 0.0000 SNPS_CLOCK_GATE_HIGH_tx_fsm
+transceiver_top                    372.1340    100.0   10.6400     0.0000  0.0000  transceiver_top
+u_rx                               193.9140     52.1    0.0000     0.0000  0.0000  rx_top
+u_rx/check                          35.6440      9.6   35.6440     0.0000  0.0000  parity_checker
+u_rx/fsm                           158.2700     42.5   46.5500   111.7200  0.0000  rx_fsm
+u_tx                               167.5800     45.0    0.0000     0.0000  0.0000  tx_top
+u_tx/parity_gen                     29.2600      7.9   29.2600     0.0000  0.0000  parity_generator
+u_tx/tx_controller                 138.3200     37.2   42.5600    90.4400  0.0000  tx_fsm
+u_tx/tx_controller/clk_gate_data_input_reg    5.3200     1.4   0.0000    5.3200 0.0000 SNPS_CLOCK_GATE_HIGH_tx_fsm
 --------------------------------  ---------  -------  --------  ---------  ------  ---------------------------
-Total                                                 146.3000   209.8740  0.0000
+Total                                                 164.6540   207.4800  0.0000
 
 1

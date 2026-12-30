@@ -1,8 +1,8 @@
 
 Sanity check for TLU+ vs MW-Tech files:
- max_tlu+: /home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/tech/rcxt/FreePDK45_10m_Cmax.tlup
- min_tlu+: /home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/tech/rcxt/FreePDK45_10m_Cmin.tlup
- mapping_file: /home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/tech/rcxt/FreePDK45_10m.map
+ max_tlu+: /home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/tech/rcxt/FreePDK45_10m_Cmax.tlup
+ min_tlu+: /home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/tech/rcxt/FreePDK45_10m_Cmin.tlup
+ mapping_file: /home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/tech/rcxt/FreePDK45_10m.map
  max_emul_tlu+: **NONE**
  min_emul_tlu+: **NONE**
  MW design lib: mw_transceiver_top

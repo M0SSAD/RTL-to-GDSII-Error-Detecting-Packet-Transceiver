@@ -1,0 +1,441 @@
+****************************************
+Report : timing
+	-path_type full
+	-delay_type max
+	-input_pins
+	-nets
+	-slack_lesser_than 100.00
+	-max_paths 10
+	-transition_time
+	-capacitance
+Design : transceiver_top
+Version: G-2012.06-SP2
+Date   : Wed Dec 12 13:23:07 2018
+****************************************
+
+
+  Startpoint: u_rx/fsm/S_reg_3_
+               (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: rx_error (output port clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                       Fanout    Cap      Trans       Incr       Path
+  -----------------------------------------------------------------------------
+  clock clk (rise edge)                                      0.00       0.00
+  clock network delay (propagated)                           0.04       0.04
+  u_rx/fsm/S_reg_3_/CK (DFFR_X1)                  0.02       0.00       0.04 r
+  u_rx/fsm/S_reg_3_/QN (DFFR_X1)                  0.01       0.07 +     0.11 r
+  u_rx/fsm/n46 (net)             1     1.19 
+  u_rx/fsm/U4/A4 (AND4_X1)                        0.01       0.00 +     0.11 r
+  u_rx/fsm/U4/ZN (AND4_X1)                        0.01       0.06 +     0.18 r
+  u_rx/fsm/n50 (net)             2     4.03 
+  u_rx/fsm/U6/A1 (NAND3_X1)                       0.01       0.00 +     0.18 r
+  u_rx/fsm/U6/ZN (NAND3_X1)                       0.01       0.02 +     0.20 f
+  u_rx/fsm/n23 (net)             2     3.13 
+  u_rx/fsm/U25/A (INV_X1)                         0.01       0.00 +     0.20 f
+  u_rx/fsm/U25/ZN (INV_X1)                        0.01       0.02 +     0.22 r
+  u_rx/fsm/n12 (net)             1     1.88 
+  u_rx/fsm/U27/A1 (NAND4_X1)                      0.01       0.00 +     0.22 r
+  u_rx/fsm/U27/ZN (NAND4_X1)                      0.02       0.03 +     0.24 f
+  u_rx/fsm/n8 (net)              1     3.18 
+  u_rx/fsm/U24/A1 (NAND3_X2)                      0.02       0.00 +     0.24 f
+  u_rx/fsm/U24/ZN (NAND3_X2)                      0.01       0.02 +     0.27 r
+  u_rx/fsm/n18 (net)             2     6.82 
+  u_rx/fsm/U23/A1 (NAND2_X4)                      0.01       0.00 +     0.27 r
+  u_rx/fsm/U23/ZN (NAND2_X4)                      0.01       0.02 +     0.29 f
+  u_rx/fsm/rx_error (net)        1    21.29 
+  u_rx/fsm/rx_error (rx_fsm)                      0.00       0.00 +     0.29 f
+  u_rx/rx_error (net) 
+  u_rx/rx_error (rx_top)                          0.00       0.00 +     0.29 f
+  rx_error (net) 
+  rx_error (out)                                  0.01       0.00 +     0.29 f
+  data arrival time                                                     0.29
+
+  clock clk (rise edge)                                      1.45       1.45
+  clock network delay (propagated)                           0.00       1.45
+  clock uncertainty                                         -0.15       1.30
+  output external delay                                     -0.29       1.01
+  data required time                                                    1.01
+  -----------------------------------------------------------------------------
+  data required time                                                    1.01
+  data arrival time                                                    -0.29
+  -----------------------------------------------------------------------------
+  slack (MET)                                                           0.72
+
+
+  Startpoint: u_rx/fsm/S_reg_3_
+               (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: rx_valid (output port clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                       Fanout    Cap      Trans       Incr       Path
+  -----------------------------------------------------------------------------
+  clock clk (rise edge)                                      0.00       0.00
+  clock network delay (propagated)                           0.04       0.04
+  u_rx/fsm/S_reg_3_/CK (DFFR_X1)                  0.02       0.00       0.04 r
+  u_rx/fsm/S_reg_3_/QN (DFFR_X1)                  0.01       0.07 +     0.11 r
+  u_rx/fsm/n46 (net)             1     1.19 
+  u_rx/fsm/U4/A4 (AND4_X1)                        0.01       0.00 +     0.11 r
+  u_rx/fsm/U4/ZN (AND4_X1)                        0.01       0.06 +     0.18 r
+  u_rx/fsm/n50 (net)             2     4.03 
+  u_rx/fsm/U6/A1 (NAND3_X1)                       0.01       0.00 +     0.18 r
+  u_rx/fsm/U6/ZN (NAND3_X1)                       0.01       0.02 +     0.20 f
+  u_rx/fsm/n23 (net)             2     3.13 
+  u_rx/fsm/U8/A1 (NOR2_X1)                        0.01       0.00 +     0.20 f
+  u_rx/fsm/U8/ZN (NOR2_X1)                        0.01       0.02 +     0.22 r
+  u_rx/fsm/n30 (net)             1     1.64 
+  u_rx/fsm/U30/A1 (NAND3_X1)                      0.01       0.00 +     0.22 r
+  u_rx/fsm/U30/ZN (NAND3_X1)                      0.02       0.03 +     0.25 f
+  u_rx/fsm/n2 (net)              2     4.43 
+  u_rx/fsm/U29/A1 (NAND2_X2)                      0.02       0.00 +     0.25 f
+  u_rx/fsm/U29/ZN (NAND2_X2)                      0.02       0.04 +     0.28 r
+  u_rx/fsm/rx_valid (net)        1    20.91 
+  u_rx/fsm/rx_valid (rx_fsm)                      0.00       0.00 +     0.28 r
+  u_rx/rx_valid (net) 
+  u_rx/rx_valid (rx_top)                          0.00       0.00 +     0.28 r
+  rx_valid (net) 
+  rx_valid (out)                                  0.02       0.00 +     0.29 r
+  data arrival time                                                     0.29
+
+  clock clk (rise edge)                                      1.45       1.45
+  clock network delay (propagated)                           0.00       1.45
+  clock uncertainty                                         -0.15       1.30
+  output external delay                                     -0.29       1.01
+  data required time                                                    1.01
+  -----------------------------------------------------------------------------
+  data required time                                                    1.01
+  data arrival time                                                    -0.29
+  -----------------------------------------------------------------------------
+  slack (MET)                                                           0.72
+
+
+  Startpoint: u_tx/tx_controller/state_reg_0_
+               (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: tx_link_out[8]
+               (output port clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                                       Fanout    Cap      Trans       Incr       Path
+  ---------------------------------------------------------------------------------------------
+  clock clk (rise edge)                                                      0.00       0.00
+  clock network delay (propagated)                                           0.06       0.06
+  u_tx/tx_controller/state_reg_0_/CK (DFFR_X1)                    0.01       0.00       0.06 r
+  u_tx/tx_controller/state_reg_0_/QN (DFFR_X1)                    0.02       0.08 +     0.14 r
+  u_tx/tx_controller/n13 (net)                   3     9.44 
+  u_tx/tx_controller/U5/A2 (AND2_X2)                              0.02       0.00 +     0.14 r
+  u_tx/tx_controller/U5/ZN (AND2_X2)                              0.02       0.06 +     0.20 r
+  u_tx/tx_controller/n14 (net)                  16    25.19 
+  u_tx/tx_controller/U19/A1 (AND2_X1)                             0.02       0.00 +     0.20 r
+  u_tx/tx_controller/U19/ZN (AND2_X1)                             0.04       0.08 +     0.27 r
+  u_tx/tx_controller/tx_link_out[8] (net)        1    21.08 
+  u_tx/tx_controller/tx_link_out[8] (tx_fsm)                      0.00       0.00 +     0.27 r
+  u_tx/tx_link_out[8] (net) 
+  u_tx/tx_link_out[8] (tx_top)                                    0.00       0.00 +     0.27 r
+  tx_link_out[8] (net) 
+  tx_link_out[8] (out)                                            0.04       0.00 +     0.27 r
+  data arrival time                                                                     0.27
+
+  clock clk (rise edge)                                                      1.45       1.45
+  clock network delay (propagated)                                           0.00       1.45
+  clock uncertainty                                                         -0.15       1.30
+  output external delay                                                     -0.29       1.01
+  data required time                                                                    1.01
+  ---------------------------------------------------------------------------------------------
+  data required time                                                                    1.01
+  data arrival time                                                                    -0.27
+  ---------------------------------------------------------------------------------------------
+  slack (MET)                                                                           0.74
+
+
+  Startpoint: u_tx/tx_controller/state_reg_0_
+               (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: tx_link_out[6]
+               (output port clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                                       Fanout    Cap      Trans       Incr       Path
+  ---------------------------------------------------------------------------------------------
+  clock clk (rise edge)                                                      0.00       0.00
+  clock network delay (propagated)                                           0.06       0.06
+  u_tx/tx_controller/state_reg_0_/CK (DFFR_X1)                    0.01       0.00       0.06 r
+  u_tx/tx_controller/state_reg_0_/QN (DFFR_X1)                    0.02       0.08 +     0.14 r
+  u_tx/tx_controller/n13 (net)                   3     9.44 
+  u_tx/tx_controller/U5/A2 (AND2_X2)                              0.02       0.00 +     0.14 r
+  u_tx/tx_controller/U5/ZN (AND2_X2)                              0.02       0.06 +     0.20 r
+  u_tx/tx_controller/n14 (net)                  16    25.19 
+  u_tx/tx_controller/U6/A1 (AND2_X1)                              0.02       0.00 +     0.20 r
+  u_tx/tx_controller/U6/ZN (AND2_X1)                              0.04       0.08 +     0.27 r
+  u_tx/tx_controller/tx_link_out[6] (net)        1    21.00 
+  u_tx/tx_controller/tx_link_out[6] (tx_fsm)                      0.00       0.00 +     0.27 r
+  u_tx/tx_link_out[6] (net) 
+  u_tx/tx_link_out[6] (tx_top)                                    0.00       0.00 +     0.27 r
+  tx_link_out[6] (net) 
+  tx_link_out[6] (out)                                            0.04       0.00 +     0.27 r
+  data arrival time                                                                     0.27
+
+  clock clk (rise edge)                                                      1.45       1.45
+  clock network delay (propagated)                                           0.00       1.45
+  clock uncertainty                                                         -0.15       1.30
+  output external delay                                                     -0.29       1.01
+  data required time                                                                    1.01
+  ---------------------------------------------------------------------------------------------
+  data required time                                                                    1.01
+  data arrival time                                                                    -0.27
+  ---------------------------------------------------------------------------------------------
+  slack (MET)                                                                           0.74
+
+
+  Startpoint: u_tx/tx_controller/state_reg_0_
+               (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: tx_link_out[0]
+               (output port clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                                       Fanout    Cap      Trans       Incr       Path
+  ---------------------------------------------------------------------------------------------
+  clock clk (rise edge)                                                      0.00       0.00
+  clock network delay (propagated)                                           0.06       0.06
+  u_tx/tx_controller/state_reg_0_/CK (DFFR_X1)                    0.01       0.00       0.06 r
+  u_tx/tx_controller/state_reg_0_/QN (DFFR_X1)                    0.02       0.08 +     0.14 r
+  u_tx/tx_controller/n13 (net)                   3     9.44 
+  u_tx/tx_controller/U5/A2 (AND2_X2)                              0.02       0.00 +     0.14 r
+  u_tx/tx_controller/U5/ZN (AND2_X2)                              0.02       0.06 +     0.20 r
+  u_tx/tx_controller/n14 (net)                  16    25.19 
+  u_tx/tx_controller/U20/A1 (AND2_X1)                             0.02       0.00 +     0.20 r
+  u_tx/tx_controller/U20/ZN (AND2_X1)                             0.04       0.07 +     0.27 r
+  u_tx/tx_controller/tx_link_out[0] (net)        1    20.18 
+  u_tx/tx_controller/tx_link_out[0] (tx_fsm)                      0.00       0.00 +     0.27 r
+  u_tx/tx_link_out[0] (net) 
+  u_tx/tx_link_out[0] (tx_top)                                    0.00       0.00 +     0.27 r
+  tx_link_out[0] (net) 
+  tx_link_out[0] (out)                                            0.04       0.00 +     0.27 r
+  data arrival time                                                                     0.27
+
+  clock clk (rise edge)                                                      1.45       1.45
+  clock network delay (propagated)                                           0.00       1.45
+  clock uncertainty                                                         -0.15       1.30
+  output external delay                                                     -0.29       1.01
+  data required time                                                                    1.01
+  ---------------------------------------------------------------------------------------------
+  data required time                                                                    1.01
+  data arrival time                                                                    -0.27
+  ---------------------------------------------------------------------------------------------
+  slack (MET)                                                                           0.74
+
+
+  Startpoint: u_tx/tx_controller/state_reg_0_
+               (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: tx_link_out[13]
+               (output port clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                                       Fanout    Cap      Trans       Incr       Path
+  ---------------------------------------------------------------------------------------------
+  clock clk (rise edge)                                                      0.00       0.00
+  clock network delay (propagated)                                           0.06       0.06
+  u_tx/tx_controller/state_reg_0_/CK (DFFR_X1)                    0.01       0.00       0.06 r
+  u_tx/tx_controller/state_reg_0_/QN (DFFR_X1)                    0.02       0.08 +     0.14 r
+  u_tx/tx_controller/n13 (net)                   3     9.44 
+  u_tx/tx_controller/U5/A2 (AND2_X2)                              0.02       0.00 +     0.14 r
+  u_tx/tx_controller/U5/ZN (AND2_X2)                              0.02       0.06 +     0.20 r
+  u_tx/tx_controller/n14 (net)                  16    25.19 
+  u_tx/tx_controller/U31/B1 (AOI21_X1)                            0.02       0.00 +     0.20 r
+  u_tx/tx_controller/U31/ZN (AOI21_X1)                            0.01       0.02 +     0.22 f
+  u_tx/tx_controller/n10 (net)                   1     1.83 
+  u_tx/tx_controller/U17/A (INV_X1)                               0.01       0.00 +     0.22 f
+  u_tx/tx_controller/U17/ZN (INV_X1)                              0.04       0.05 +     0.27 r
+  u_tx/tx_controller/tx_link_out[13] (net)       1    21.38 
+  u_tx/tx_controller/tx_link_out[13] (tx_fsm)                     0.00       0.00 +     0.27 r
+  u_tx/tx_link_out[13] (net) 
+  u_tx/tx_link_out[13] (tx_top)                                   0.00       0.00 +     0.27 r
+  tx_link_out[13] (net) 
+  tx_link_out[13] (out)                                           0.04       0.00 +     0.27 r
+  data arrival time                                                                     0.27
+
+  clock clk (rise edge)                                                      1.45       1.45
+  clock network delay (propagated)                                           0.00       1.45
+  clock uncertainty                                                         -0.15       1.30
+  output external delay                                                     -0.29       1.01
+  data required time                                                                    1.01
+  ---------------------------------------------------------------------------------------------
+  data required time                                                                    1.01
+  data arrival time                                                                    -0.27
+  ---------------------------------------------------------------------------------------------
+  slack (MET)                                                                           0.74
+
+
+  Startpoint: u_tx/tx_controller/state_reg_0_
+               (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: tx_link_out[12]
+               (output port clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                                       Fanout    Cap      Trans       Incr       Path
+  ---------------------------------------------------------------------------------------------
+  clock clk (rise edge)                                                      0.00       0.00
+  clock network delay (propagated)                                           0.06       0.06
+  u_tx/tx_controller/state_reg_0_/CK (DFFR_X1)                    0.01       0.00       0.06 r
+  u_tx/tx_controller/state_reg_0_/QN (DFFR_X1)                    0.02       0.08 +     0.14 r
+  u_tx/tx_controller/n13 (net)                   3     9.44 
+  u_tx/tx_controller/U5/A2 (AND2_X2)                              0.02       0.00 +     0.14 r
+  u_tx/tx_controller/U5/ZN (AND2_X2)                              0.02       0.06 +     0.20 r
+  u_tx/tx_controller/n14 (net)                  16    25.19 
+  u_tx/tx_controller/U32/B1 (AOI21_X1)                            0.02       0.00 +     0.20 r
+  u_tx/tx_controller/U32/ZN (AOI21_X1)                            0.01       0.02 +     0.22 f
+  u_tx/tx_controller/n11 (net)                   1     2.00 
+  u_tx/tx_controller/U16/A (INV_X1)                               0.01       0.00 +     0.22 f
+  u_tx/tx_controller/U16/ZN (INV_X1)                              0.04       0.05 +     0.27 r
+  u_tx/tx_controller/tx_link_out[12] (net)       1    21.08 
+  u_tx/tx_controller/tx_link_out[12] (tx_fsm)                     0.00       0.00 +     0.27 r
+  u_tx/tx_link_out[12] (net) 
+  u_tx/tx_link_out[12] (tx_top)                                   0.00       0.00 +     0.27 r
+  tx_link_out[12] (net) 
+  tx_link_out[12] (out)                                           0.04       0.00 +     0.27 r
+  data arrival time                                                                     0.27
+
+  clock clk (rise edge)                                                      1.45       1.45
+  clock network delay (propagated)                                           0.00       1.45
+  clock uncertainty                                                         -0.15       1.30
+  output external delay                                                     -0.29       1.01
+  data required time                                                                    1.01
+  ---------------------------------------------------------------------------------------------
+  data required time                                                                    1.01
+  data arrival time                                                                    -0.27
+  ---------------------------------------------------------------------------------------------
+  slack (MET)                                                                           0.74
+
+
+  Startpoint: u_rx/fsm/cs_reg_1_
+               (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: rx_data[1] (output port clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                       Fanout    Cap      Trans       Incr       Path
+  -----------------------------------------------------------------------------
+  clock clk (rise edge)                                      0.00       0.00
+  clock network delay (propagated)                           0.04       0.04
+  u_rx/fsm/cs_reg_1_/CK (DFFS_X1)                 0.02       0.00       0.04 r
+  u_rx/fsm/cs_reg_1_/QN (DFFS_X1)                 0.01       0.07 +     0.12 r
+  u_rx/fsm/cs[1] (net)           2     3.28 
+  u_rx/fsm/U5/A2 (NAND2_X1)                       0.01       0.00 +     0.12 r
+  u_rx/fsm/U5/ZN (NAND2_X1)                       0.04       0.05 +     0.17 f
+  u_rx/fsm/n51 (net)            13    19.21 
+  u_rx/fsm/U39/A1 (NOR2_X1)                       0.04       0.00 +     0.17 f
+  u_rx/fsm/U39/ZN (NOR2_X1)                       0.01       0.03 +     0.20 r
+  u_rx/fsm/rx_data[1] (net)      1     0.91 
+  u_rx/fsm/rx_data[1] (rx_fsm)                    0.00       0.00 +     0.20 r
+  u_rx/rx_data[1] (net) 
+  u_rx/rx_data[1] (rx_top)                        0.00       0.00 +     0.20 r
+  n21 (net) 
+  U2/A (CLKBUF_X1)                                0.01       0.00 +     0.20 r
+  U2/Z (CLKBUF_X1)                                0.04       0.07 +     0.27 r
+  rx_data[1] (net)               1    20.42 
+  rx_data[1] (out)                                0.04       0.00 +     0.27 r
+  data arrival time                                                     0.27
+
+  clock clk (rise edge)                                      1.45       1.45
+  clock network delay (propagated)                           0.00       1.45
+  clock uncertainty                                         -0.15       1.30
+  output external delay                                     -0.29       1.01
+  data required time                                                    1.01
+  -----------------------------------------------------------------------------
+  data required time                                                    1.01
+  data arrival time                                                    -0.27
+  -----------------------------------------------------------------------------
+  slack (MET)                                                           0.74
+
+
+  Startpoint: u_tx/tx_controller/state_reg_0_
+               (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: tx_link_out[9]
+               (output port clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                                       Fanout    Cap      Trans       Incr       Path
+  ---------------------------------------------------------------------------------------------
+  clock clk (rise edge)                                                      0.00       0.00
+  clock network delay (propagated)                                           0.06       0.06
+  u_tx/tx_controller/state_reg_0_/CK (DFFR_X1)                    0.01       0.00       0.06 r
+  u_tx/tx_controller/state_reg_0_/QN (DFFR_X1)                    0.02       0.08 +     0.14 r
+  u_tx/tx_controller/n13 (net)                   3     9.44 
+  u_tx/tx_controller/U5/A2 (AND2_X2)                              0.02       0.00 +     0.14 r
+  u_tx/tx_controller/U5/ZN (AND2_X2)                              0.02       0.06 +     0.20 r
+  u_tx/tx_controller/n14 (net)                  16    25.19 
+  u_tx/tx_controller/U23/B1 (AOI21_X1)                            0.02       0.00 +     0.20 r
+  u_tx/tx_controller/U23/ZN (AOI21_X1)                            0.01       0.02 +     0.22 f
+  u_tx/tx_controller/n2 (net)                    1     1.99 
+  u_tx/tx_controller/U13/A (INV_X1)                               0.01       0.00 +     0.22 f
+  u_tx/tx_controller/U13/ZN (INV_X1)                              0.04       0.05 +     0.27 r
+  u_tx/tx_controller/tx_link_out[9] (net)        1    20.92 
+  u_tx/tx_controller/tx_link_out[9] (tx_fsm)                      0.00       0.00 +     0.27 r
+  u_tx/tx_link_out[9] (net) 
+  u_tx/tx_link_out[9] (tx_top)                                    0.00       0.00 +     0.27 r
+  tx_link_out[9] (net) 
+  tx_link_out[9] (out)                                            0.04       0.00 +     0.27 r
+  data arrival time                                                                     0.27
+
+  clock clk (rise edge)                                                      1.45       1.45
+  clock network delay (propagated)                                           0.00       1.45
+  clock uncertainty                                                         -0.15       1.30
+  output external delay                                                     -0.29       1.01
+  data required time                                                                    1.01
+  ---------------------------------------------------------------------------------------------
+  data required time                                                                    1.01
+  data arrival time                                                                    -0.27
+  ---------------------------------------------------------------------------------------------
+  slack (MET)                                                                           0.74
+
+
+  Startpoint: u_rx/fsm/cs_reg_1_
+               (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: rx_data[10]
+               (output port clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                       Fanout    Cap      Trans       Incr       Path
+  -----------------------------------------------------------------------------
+  clock clk (rise edge)                                      0.00       0.00
+  clock network delay (propagated)                           0.04       0.04
+  u_rx/fsm/cs_reg_1_/CK (DFFS_X1)                 0.02       0.00       0.04 r
+  u_rx/fsm/cs_reg_1_/QN (DFFS_X1)                 0.01       0.07 +     0.12 r
+  u_rx/fsm/cs[1] (net)           2     3.28 
+  u_rx/fsm/U5/A2 (NAND2_X1)                       0.01       0.00 +     0.12 r
+  u_rx/fsm/U5/ZN (NAND2_X1)                       0.04       0.05 +     0.17 f
+  u_rx/fsm/n51 (net)            13    19.21 
+  u_rx/fsm/U38/A1 (NOR2_X1)                       0.04       0.00 +     0.17 f
+  u_rx/fsm/U38/ZN (NOR2_X1)                       0.01       0.03 +     0.20 r
+  u_rx/fsm/rx_data[10] (net)     1     0.96 
+  u_rx/fsm/rx_data[10] (rx_fsm)                   0.00       0.00 +     0.20 r
+  u_rx/rx_data[10] (net) 
+  u_rx/rx_data[10] (rx_top)                       0.00       0.00 +     0.20 r
+  n12 (net) 
+  U11/A (CLKBUF_X1)                               0.01       0.00 +     0.20 r
+  U11/Z (CLKBUF_X1)                               0.04       0.07 +     0.27 r
+  rx_data[10] (net)              1    20.25 
+  rx_data[10] (out)                               0.04       0.00 +     0.27 r
+  data arrival time                                                     0.27
+
+  clock clk (rise edge)                                      1.45       1.45
+  clock network delay (propagated)                           0.00       1.45
+  clock uncertainty                                         -0.15       1.30
+  output external delay                                     -0.29       1.01
+  data required time                                                    1.01
+  -----------------------------------------------------------------------------
+  data required time                                                    1.01
+  data arrival time                                                    -0.27
+  -----------------------------------------------------------------------------
+  slack (MET)                                                           0.74
+
+Warning: report_timing has satisfied the max_paths criteria. There are 52 further endpoints which have paths of interest with slack less than 100 that were not considered when generating this report. (UITE-502)
+
+1

@@ -1,0 +1,12 @@
+Command: ./logs/simv_post_gls_max -l logs/post_gls_sim_max.log
+Chronologic VCS simulator copyright 1991-2013
+Contains Synopsys proprietary information.
+Compiler version H-2013.06; Runtime version H-2013.06;  Dec 12 13:23 2018
+Doing SDF annotation ...... Done
+GLS TB: PASS=28 FAIL=0
+$finish called from file "../tb/gls_tb.v", line 168.
+$finish at simulation time               108025
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 108025 ps
+CPU Time:      3.750 seconds;       Data structure size:   0.1Mb
+Wed Dec 12 13:23:55 2018

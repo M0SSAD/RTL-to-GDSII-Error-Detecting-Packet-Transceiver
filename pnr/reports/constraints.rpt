@@ -4,22 +4,13 @@ Report : constraint
         -all_violators
 Design : transceiver_top
 Version: G-2012.06-ICC-SP2
-Date   : Sat Dec  8 08:56:38 2018
+Date   : Wed Dec 12 13:22:55 2018
 ****************************************
 
 	Parasitic source    : LPE
 	Parasitic mode      : RealRC
 	Extraction mode     : MIN_MAX
-	Extraction derating : 0/25/125
-
-   max_fanout
-
-                             Required        Actual
-   Net                        Fanout         Fanout          Slack
-   -----------------------------------------------------------------
-   clk (dont_touch)            16.00          24.00          -8.00  (VIOLATED)
-
-   -----------------------------------------------------------------
-   Total                      1                  -8.00  
+	Extraction derating : -40/25/125
+This design has no violated constraints.
 
 1

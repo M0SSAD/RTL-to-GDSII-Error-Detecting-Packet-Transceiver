@@ -8,10 +8,10 @@ Warning: Layer metal1 pitch 0.140 may be too small: wire/via-down 0.140, wire/vi
 
 Start checking for open nets ... 
 
-Total number of nets = 215, of which 0 are not extracted
+Total number of nets = 227, of which 0 are not extracted
 Total number of open nets = 0, of which 0 are frozen
 
-Check 215 nets, 0 have Errors
+Check 227 nets, 0 have Errors
 
 [CHECK OPEN NETS] Elapsed real time: 0:00:00 
 [CHECK OPEN NETS] Elapsed cpu  time: sys=0:00:00 usr=0:00:00 total=0:00:00
@@ -36,56 +36,61 @@ DRC-SUMMARY:
 	@@@@@@@ TOTAL VIOLATIONS =	0
 
 
-Total Wire Length =                    1658 micron
-Total Number of Contacts =             1175
-Total Number of Wires =                1386
-Total Number of PtConns =              751
-Total Number of Routable Wires =       1386
-Total Routable Wire Length =           1631 micron
-	Layer     metal1 :         46 micron
-	Layer     metal2 :        735 micron
-	Layer     metal3 :        549 micron
-	Layer     metal4 :        233 micron
-	Layer     metal5 :         96 micron
-	Layer     metal6 :          0 micron
+Total Wire Length =                    1919 micron
+Total Number of Contacts =             1329
+Total Number of Wires =                1691
+Total Number of PtConns =              802
+Total Number of Routable Wires =       1691
+Total Routable Wire Length =           1888 micron
+	Layer     metal1 :         72 micron
+	Layer     metal2 :        746 micron
+	Layer     metal3 :        619 micron
+	Layer     metal4 :        350 micron
+	Layer     metal5 :        131 micron
+	Layer     metal6 :          2 micron
 	Layer     metal7 :          0 micron
 	Layer     metal8 :          0 micron
 	Layer     metal9 :          0 micron
 	Layer    metal10 :          0 micron
-	Via        VIA45 :         29
-	Via        VIA34 :        126
-	Via        VIA23 :        452
-	Via   VIA23(rot) :          3
-	Via        VIA12 :        147
-	Via   VIA12(rot) :        418
+	Via        VIA56 :          2
+	Via        VIA45 :         49
+	Via        VIA34 :        179
+	Via   VIA34(rot) :          1
+	Via        VIA23 :        496
+	Via   VIA23(rot) :          7
+	Via        VIA12 :        145
+	Via   VIA12(rot) :        450
 
  
 Redundant via conversion report:
 --------------------------------
 
-  Total optimized via conversion rate =  0.00% (0 / 1175 vias)
+  Total optimized via conversion rate =  0.00% (0 / 1329 vias)
  
-    Layer via1       =  0.00% (0      / 565     vias)
-        Un-optimized = 100.00% (565     vias)
-    Layer via2       =  0.00% (0      / 455     vias)
-        Un-optimized = 100.00% (455     vias)
-    Layer via3       =  0.00% (0      / 126     vias)
-        Un-optimized = 100.00% (126     vias)
-    Layer via4       =  0.00% (0      / 29      vias)
-        Un-optimized = 100.00% (29      vias)
+    Layer via1       =  0.00% (0      / 595     vias)
+        Un-optimized = 100.00% (595     vias)
+    Layer via2       =  0.00% (0      / 503     vias)
+        Un-optimized = 100.00% (503     vias)
+    Layer via3       =  0.00% (0      / 180     vias)
+        Un-optimized = 100.00% (180     vias)
+    Layer via4       =  0.00% (0      / 49      vias)
+        Un-optimized = 100.00% (49      vias)
+    Layer via5       =  0.00% (0      / 2       vias)
+        Un-optimized = 100.00% (2       vias)
  
-  Total double via conversion rate    =  0.00% (0 / 1175 vias)
+  Total double via conversion rate    =  0.00% (0 / 1329 vias)
  
-    Layer via1       =  0.00% (0      / 565     vias)
-    Layer via2       =  0.00% (0      / 455     vias)
-    Layer via3       =  0.00% (0      / 126     vias)
-    Layer via4       =  0.00% (0      / 29      vias)
+    Layer via1       =  0.00% (0      / 595     vias)
+    Layer via2       =  0.00% (0      / 503     vias)
+    Layer via3       =  0.00% (0      / 180     vias)
+    Layer via4       =  0.00% (0      / 49      vias)
+    Layer via5       =  0.00% (0      / 2       vias)
  
 
 
 Verify Summary:
 
-Total number of nets = 215, of which 0 are not extracted
+Total number of nets = 227, of which 0 are not extracted
 Total number of open nets = 0, of which 0 are frozen
 Total number of excluded ports = 0 ports of 0 unplaced cells connected to 0 nets
                                  0 ports without pins of 0 cells connected to 0 nets
