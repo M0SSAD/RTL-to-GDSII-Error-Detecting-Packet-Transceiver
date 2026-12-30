@@ -10,10 +10,12 @@ controlling such use and disclosure.
 
 # ==============================================================================
 # sta_corners.tcl — Multi-Corner Static Timing Analysis in Synopsys PrimeTime
-# Corners:
-#   slow    : NangateOpenCellLibrary_ss0p95v125c.db (0.95V, 125C)
-#   typical : NangateOpenCellLibrary_tt1p1v25c.db   (1.10V,  25C)
-#   fast    : NangateOpenCellLibrary_ff1p25v0c.db   (1.25V,   0C)
+# Corners (auto-included when .db exists):
+#   slow      : NangateOpenCellLibrary_ss0p95v125c.db  (0.95V,  125C)
+#   worst_low : NangateOpenCellLibrary_ss0p95vn40c.db  (0.95V,  -40C)
+#   typical   : NangateOpenCellLibrary_tt1p1v25c.db    (1.10V,   25C)
+#   fast      : NangateOpenCellLibrary_ff1p25v0c.db    (1.25V,    0C)
+#   low_temp  : NangateOpenCellLibrary_ff1p25vn40c.db  (1.25V,  -40C)
 # ==============================================================================
 source [file join [file dirname [info script]] common_setup.tcl]
 if {[info exists ::env(SYN_MODE)] && $::env(SYN_MODE) ne ""} {
@@ -37,20 +39,32 @@ if {![file exists $SDC_FILE]} {
     puts "ERROR: SDC file not found: $SDC_FILE"
     exit 1
 }
-set CORNERS [list     [list "slow"    $LIB_SLOW_DB $LIB_SLOW_NAME $OPCOND_SLOW]     [list "typical" $LIB_TYP_DB  $LIB_TYP_NAME  $OPCOND_TYP]     [list "fast"    $LIB_FAST_DB $LIB_FAST_NAME $OPCOND_FAST] ]
-{slow /home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db NangateOpenCellLibrary_ss0p95v125c slow} {typical /home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_tt1p1v25c.db NangateOpenCellLibrary_tt1p1v25c typical} {fast /home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ff1p25v0c.db NangateOpenCellLibrary_ff1p25v0c fast}
+set CORNERS [list     [list "slow"    $LIB_SLOW_DB $LIB_SLOW_NAME $OPCOND_SLOW] ]
+{slow /home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db NangateOpenCellLibrary_ss0p95v125c slow}
+if {[file exists $LIB_WORSTLOW_DB]} {
+    lappend CORNERS [list "worst_low" $LIB_WORSTLOW_DB $LIB_WORSTLOW_NAME $OPCOND_WORSTLOW]
+}
+{slow /home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db NangateOpenCellLibrary_ss0p95v125c slow} {worst_low /home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95vn40c.db NangateOpenCellLibrary_ss0p95vn40c worst_low}
+lappend CORNERS [list "typical" $LIB_TYP_DB  $LIB_TYP_NAME  $OPCOND_TYP]
+{slow /home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db NangateOpenCellLibrary_ss0p95v125c slow} {worst_low /home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95vn40c.db NangateOpenCellLibrary_ss0p95vn40c worst_low} {typical /home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_tt1p1v25c.db NangateOpenCellLibrary_tt1p1v25c typical}
+lappend CORNERS [list "fast"    $LIB_FAST_DB $LIB_FAST_NAME $OPCOND_FAST]
+{slow /home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db NangateOpenCellLibrary_ss0p95v125c slow} {worst_low /home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95vn40c.db NangateOpenCellLibrary_ss0p95vn40c worst_low} {typical /home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_tt1p1v25c.db NangateOpenCellLibrary_tt1p1v25c typical} {fast /home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ff1p25v0c.db NangateOpenCellLibrary_ff1p25v0c fast}
+if {[file exists $LIB_LOWTEMP_DB]} {
+    lappend CORNERS [list "low_temp" $LIB_LOWTEMP_DB $LIB_LOWTEMP_NAME $OPCOND_LOWTEMP]
+}
+{slow /home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db NangateOpenCellLibrary_ss0p95v125c slow} {worst_low /home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95vn40c.db NangateOpenCellLibrary_ss0p95vn40c worst_low} {typical /home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_tt1p1v25c.db NangateOpenCellLibrary_tt1p1v25c typical} {fast /home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ff1p25v0c.db NangateOpenCellLibrary_ff1p25v0c fast} {low_temp /home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ff1p25vn40c.db NangateOpenCellLibrary_ff1p25vn40c low_temp}
 set SUMMARY_FILE [file join $RPT_DIR sta_corner_summary.txt]
 /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/syn/reports/max_freq/sta_corner_summary.txt
 set sfp [open $SUMMARY_FILE w]
-file14
-set hdr [format "%-10s %-14s %-14s %-14s" "Corner" "SetupWNS(ns)" "HoldWNS(ns)" "Violations"]
-Corner     SetupWNS(ns)   HoldWNS(ns)    Violations    
+file15
+set hdr [format "%-11s %-14s %-14s %-14s" "Corner" "SetupWNS(ns)" "HoldWNS(ns)" "Status"]
+Corner      SetupWNS(ns)   HoldWNS(ns)    Status        
 puts $hdr
-Corner     SetupWNS(ns)   HoldWNS(ns)    Violations    
-puts [string repeat "-" 54]
-------------------------------------------------------
+Corner      SetupWNS(ns)   HoldWNS(ns)    Status        
+puts [string repeat "-" 55]
+-------------------------------------------------------
 puts $sfp $hdr
-puts $sfp [string repeat "-" 54]
+puts $sfp [string repeat "-" 55]
 foreach corner_info $CORNERS {
     set cname   [lindex $corner_info 0]
     set db_path [lindex $corner_info 1]
@@ -75,85 +89,132 @@ foreach corner_info $CORNERS {
     read_sdc $SDC_FILE
     update_timing -full
 
-    report_timing -delay_type max -transition_time -nets -input_pins -capacitance -nosplit -max_paths 10         > [file join $RPT_DIR sta_${cname}_setup.rpt]
-    report_timing -delay_type min -transition_time -nets -input_pins -capacitance -nosplit -max_paths 10         > [file join $RPT_DIR sta_${cname}_hold.rpt]
-    report_constraint -all_violators -nosplit         > [file join $RPT_DIR sta_${cname}_constraints.rpt]
+    set con_rpt [file join $RPT_DIR sta_${cname}_constraints.rpt]
+    report_timing -delay_type max -slack_lesser_than 100.0 -transition_time -nets -input_pins -capacitance -nosplit -max_paths 10         > [file join $RPT_DIR sta_${cname}_setup.rpt]
+    report_timing -delay_type min -slack_lesser_than 100.0 -transition_time -nets -input_pins -capacitance -nosplit -max_paths 10         > [file join $RPT_DIR sta_${cname}_hold.rpt]
+    report_constraint -all_violators -nosplit > $con_rpt
 
     set setup_path [get_timing_paths -delay_type max -nworst 1]
     set hold_path  [get_timing_paths -delay_type min -nworst 1]
     set setup_wns  [get_attribute $setup_path slack]
     set hold_wns   [get_attribute $hold_path  slack]
 
+    set has_constraint_viol 0
+    if {[file exists $con_rpt]} {
+        set cfp [open $con_rpt r]
+        set cdata [read $cfp]
+        close $cfp
+        if {[string match "*VIOLATED*" $cdata]} {
+            set has_constraint_viol 1
+        }
+    }
+
     set viols "PASS"
     if {($setup_wns ne "" && $setup_wns < 0.0) || ($hold_wns ne "" && $hold_wns < 0.0)} {
         set viols "VIOLATION"
+    } elseif {$has_constraint_viol} {
+        set viols "DRC_VIOL"
     }
 
-    set line [format "%-10s %-14.4f %-14.4f %-14s" $cname $setup_wns $hold_wns $viols]
+    set line [format "%-11s %-14.4f %-14.4f %-14s" $cname $setup_wns $hold_wns $viols]
     puts $line
     puts $sfp $line
 }
 Error: Nothing matched for designs: there are none loaded (SEL-005)
 Loading verilog file '/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/syn/netlist/transceiver_top_max_freq.v'
-Loading db file '/home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db'
+Loading db file '/home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db'
 Linking design transceiver_top...
 Information: Removing 6 unneeded designs..... (LNK-034)
-Information: 111 (82.84%) library cells are unused in library NangateOpenCellLibrary_ss0p95v125c.....
-Information: total 111 library cells are unused.
+Information: 108 (80.60%) library cells are unused in library NangateOpenCellLibrary_ss0p95v125c.....
+Information: total 108 library cells are unused.
 Design 'transceiver_top' was successfully linked.
 
 Reading SDC version 1.9...
-Warning: Nothing implicitly matched 'NangateOpenCellLibrary_ff1p25v0c' (SEL-003)
+Warning: Nothing implicitly matched 'NangateOpenCellLibrary_ff1p25vn40c' (SEL-003)
 Error: Nothing matched for min_lib (SEL-005)
-Information: Loading library data due to accessing lib cells not linked in the current design. (LNK-041)
-slow       0.0102         0.2025         PASS          
+slow        0.0050         0.2025         DRC_VIOL      
 Removing design 'transceiver_top'...
 Loading verilog file '/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/syn/netlist/transceiver_top_max_freq.v'
-Loading db file '/home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_tt1p1v25c.db'
+Loading db file '/home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95vn40c.db'
 Linking design transceiver_top...
 Information: Removing 6 unneeded designs..... (LNK-034)
-Information: 111 (82.84%) library cells are unused in library NangateOpenCellLibrary_tt1p1v25c.....
-Information: total 111 library cells are unused.
+Information: 108 (80.60%) library cells are unused in library NangateOpenCellLibrary_ss0p95vn40c.....
+Information: total 108 library cells are unused.
 Design 'transceiver_top' was successfully linked.
 
 Reading SDC version 1.9...
-Warning: Nothing implicitly matched 'NangateOpenCellLibrary_ff1p25v0c' (SEL-003)
+Warning: Nothing implicitly matched 'NangateOpenCellLibrary_ff1p25vn40c' (SEL-003)
 Error: Nothing matched for min_lib (SEL-005)
-Information: Loading library data due to accessing lib cells not linked in the current design. (LNK-041)
-typical    0.5462         0.0990         PASS          
+worst_low   0.5353         0.0885         DRC_VIOL      
 Removing design 'transceiver_top'...
 Loading verilog file '/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/syn/netlist/transceiver_top_max_freq.v'
-Loading db file '/home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ff1p25v0c.db'
+Loading db file '/home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_tt1p1v25c.db'
 Linking design transceiver_top...
 Information: Removing 6 unneeded designs..... (LNK-034)
-Information: 111 (82.84%) library cells are unused in library NangateOpenCellLibrary_ff1p25v0c.....
-Information: total 111 library cells are unused.
+Information: 108 (80.60%) library cells are unused in library NangateOpenCellLibrary_tt1p1v25c.....
+Information: total 108 library cells are unused.
 Design 'transceiver_top' was successfully linked.
 
 Reading SDC version 1.9...
-Information: Loading library data due to accessing lib cells not linked in the current design. (LNK-041)
-fast       0.6432         0.0472         PASS          
+Warning: Nothing implicitly matched 'NangateOpenCellLibrary_ff1p25vn40c' (SEL-003)
+Error: Nothing matched for min_lib (SEL-005)
+typical     0.5345         0.0990         DRC_VIOL      
+Removing design 'transceiver_top'...
+Loading verilog file '/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/syn/netlist/transceiver_top_max_freq.v'
+Loading db file '/home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ff1p25v0c.db'
+Linking design transceiver_top...
+Information: Removing 6 unneeded designs..... (LNK-034)
+Information: 108 (80.60%) library cells are unused in library NangateOpenCellLibrary_ff1p25v0c.....
+Information: total 108 library cells are unused.
+Design 'transceiver_top' was successfully linked.
+
+Reading SDC version 1.9...
+Warning: Nothing implicitly matched 'NangateOpenCellLibrary_ff1p25vn40c' (SEL-003)
+Error: Nothing matched for min_lib (SEL-005)
+fast        0.6348         0.0472         DRC_VIOL      
+Removing design 'transceiver_top'...
+Loading verilog file '/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/syn/netlist/transceiver_top_max_freq.v'
+Loading db file '/home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ff1p25vn40c.db'
+Linking design transceiver_top...
+Information: Removing 6 unneeded designs..... (LNK-034)
+Information: 108 (80.60%) library cells are unused in library NangateOpenCellLibrary_ff1p25vn40c.....
+Information: total 108 library cells are unused.
+Design 'transceiver_top' was successfully linked.
+
+Reading SDC version 1.9...
+low_temp    0.6599         0.0309         DRC_VIOL      
 close $sfp
 puts "Multi-corner STA summary written to $SUMMARY_FILE"
 Multi-corner STA summary written to /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/syn/reports/max_freq/sta_corner_summary.txt
 exit
+Information: Defining new variable 'LIB_LOWTEMP_DB'. (CMD-041)
+Information: Defining new variable 'LIB_LOWTEMP_NAME'. (CMD-041)
 Information: Defining new variable 'SYN_MODE'. (CMD-041)
+Information: Defining new variable 'has_constraint_viol'. (CMD-041)
+Information: Defining new variable 'VM_PDK_DIR'. (CMD-041)
 Information: Defining new variable 'setup_wns'. (CMD-041)
 Information: Defining new variable 'sfp'. (CMD-041)
 Information: Defining new variable 'hold_path'. (CMD-041)
+Information: Defining new variable 'LIB_WORSTLOW_DB'. (CMD-041)
 Information: Defining new variable 'LIB_SLOW_NAME'. (CMD-041)
 Information: Defining new variable 'OPCOND_TYP'. (CMD-041)
 Information: Defining new variable 'libname'. (CMD-041)
+Information: Defining new variable 'LIB_HOLD_NAME'. (CMD-041)
 Information: Defining new variable 'hdr'. (CMD-041)
+Information: Defining new variable 'LIB_WORSTLOW_NAME'. (CMD-041)
+Information: Defining new variable 'OPCOND_HOLD'. (CMD-041)
 Information: Defining new variable 'line'. (CMD-041)
+Information: Defining new variable 'cdata'. (CMD-041)
 Information: Defining new variable 'PDK_DIR'. (CMD-041)
 Information: Defining new variable 'hold_wns'. (CMD-041)
 Information: Defining new variable 'LIB_TYP_NAME'. (CMD-041)
 Information: Defining new variable 'cname'. (CMD-041)
 Information: Defining new variable 'LIB_FAST_DB'. (CMD-041)
+Information: Defining new variable 'LIB_HOLD_DB'. (CMD-041)
 Information: Defining new variable 'PROJ_ROOT'. (CMD-041)
 Information: Defining new variable 'SCRIPT_DIR'. (CMD-041)
 Information: Defining new variable 'SYN_DIR'. (CMD-041)
+Information: Defining new variable 'OPCOND_LOWTEMP'. (CMD-041)
 Information: Defining new variable 'VERILOG_LIB'. (CMD-041)
 Information: Defining new variable 'DESIGN_NAME'. (CMD-041)
 Information: Defining new variable 'SUMMARY_FILE'. (CMD-041)
@@ -166,8 +227,12 @@ Information: Defining new variable 'opcond'. (CMD-041)
 Information: Defining new variable 'OPCOND_FAST'. (CMD-041)
 Information: Defining new variable 'setup_path'. (CMD-041)
 Information: Defining new variable 'dir_name'. (CMD-041)
+Information: Defining new variable 'cfp'. (CMD-041)
+Information: Defining new variable 'OPCOND_WORSTLOW'. (CMD-041)
 Information: Defining new variable 'RTL_FILES'. (CMD-041)
 Information: Defining new variable 'OPCOND_SLOW'. (CMD-041)
+Information: Defining new variable 'LOCAL_PDK_DIR'. (CMD-041)
+Information: Defining new variable 'con_rpt'. (CMD-041)
 Information: Defining new variable 'NLDM_DIR'. (CMD-041)
 Information: Defining new variable 'db_path'. (CMD-041)
 Information: Defining new variable 'RPT_DIR'. (CMD-041)
@@ -175,11 +240,11 @@ Information: Defining new variable 'LIB_TYP_DB'. (CMD-041)
 Information: Defining new variable 'LIB_FAST_NAME'. (CMD-041)
 Information: Defining new variable 'LIB_SLOW_DB'. (CMD-041)
 
-Timing updates: 3 (0 implicit, 3 explicit) (0 incremental, 3 full)
+Timing updates: 5 (0 implicit, 5 explicit) (0 incremental, 5 full)
 Noise updates: 0 (0 implicit, 0 explicit) (0 incremental, 0 full)
-Maximum memory usage for this session: 209.39 MB
-CPU usage for this session: 7 seconds 
-Elapsed time for this session: 13 seconds
-Diagnostics summary: 3 errors, 2 warnings, 43 informationals
+Maximum memory usage for this session: 214.03 MB
+CPU usage for this session: 6 seconds 
+Elapsed time for this session: 11 seconds
+Diagnostics summary: 5 errors, 14 warnings, 57 informationals
 
 Thank you for using pt_shell!

@@ -62,27 +62,29 @@ puts "   SYN_MODE    : $SYN_MODE"
 puts "   CLK_PERIOD  : $CLK_PERIOD ns"
    CLK_PERIOD  : 1.45 ns
 puts "   PDK_DIR     : $PDK_DIR"
-   PDK_DIR     : /home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12
+   PDK_DIR     : /home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12
 puts "=================================================================="
 ==================================================================
 # Check that library .db files exist
-foreach db_path [list $LIB_SLOW_DB $LIB_FAST_DB] {
+foreach db_path [list $LIB_SLOW_DB $LIB_HOLD_DB] {
     if {![file exists $db_path]} {
         puts "ERROR: Library file not found: $db_path"
         puts "Extract standard_cell_libraries.tar or set PDK_DIR correctly."
         exit 1
     }
 }
+puts "   HOLD CORNER : $OPCOND_HOLD ($LIB_HOLD_NAME)"
+   HOLD CORNER : low_temp (NangateOpenCellLibrary_ff1p25vn40c)
 # Library setup
 set_app_var search_path    [list . $SYN_DIR $PROJ_ROOT $NLDM_DIR]
-. /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/syn /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver /home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM
+. /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/syn /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver /home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM
 set_app_var target_library [list $LIB_SLOW_DB]
-/home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db
-set_app_var link_library   [list * $LIB_SLOW_DB $LIB_FAST_DB dw_foundation.sldb]
-* /home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db /home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ff1p25v0c.db dw_foundation.sldb
-set_min_library $LIB_SLOW_DB -min_version $LIB_FAST_DB
-Loading db file '/home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db'
-Loading db file '/home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ff1p25v0c.db'
+/home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db
+set_app_var link_library   [list * $LIB_SLOW_DB $LIB_HOLD_DB dw_foundation.sldb]
+* /home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db /home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ff1p25vn40c.db dw_foundation.sldb
+set_min_library $LIB_SLOW_DB -min_version $LIB_HOLD_DB
+Loading db file '/home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db'
+Loading db file '/home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ff1p25vn40c.db'
 1
 define_design_lib WORK -path [file join $SYN_DIR work $SYN_MODE]
 1
@@ -106,7 +108,7 @@ elaborate $DESIGN_NAME
 Loading db file '/usr/synopsys/Design_Compiler/libraries/syn/gtech.db'
 Loading db file '/usr/synopsys/Design_Compiler/libraries/syn/standard.sldb'
   Loading link library 'NangateOpenCellLibrary_ss0p95v125c'
-  Loading link library 'NangateOpenCellLibrary_ff1p25v0c'
+  Loading link library 'NangateOpenCellLibrary_ff1p25vn40c'
   Loading link library 'gtech'
 Running PRESTO HDLC
 Presto compilation completed successfully.
@@ -180,8 +182,8 @@ link
   Using the following designs and libraries:
   --------------------------------------------------------------------------
   * (7 designs)               /home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/syn/transceiver_top.db, etc
-  NangateOpenCellLibrary_ss0p95v125c (library) /home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db
-  NangateOpenCellLibrary_ff1p25v0c (library) /home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ff1p25v0c.db
+  NangateOpenCellLibrary_ss0p95v125c (library) /home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db
+  NangateOpenCellLibrary_ff1p25vn40c (library) /home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ff1p25vn40c.db
   dw_foundation.sldb (library) /usr/synopsys/Design_Compiler/libraries/syn/dw_foundation.sldb
 
 1
@@ -189,10 +191,16 @@ uniquify
 1
 # Pre-compile lint check
 check_design > [file join $RPT_DIR check_design.rpt]
-# Multi-corner operating conditions for setup (slow) and hold (fast)
-set_operating_conditions     -max $OPCOND_SLOW -max_library $LIB_SLOW_NAME     -min $OPCOND_FAST -min_library $LIB_FAST_NAME
+# Avoid CLKGATETST_X8 whose slow-corner min low pulse width (0.833 ns) exceeds
+# 0.5 * 1.45 ns (0.725 ns); X1/X2/X4 and CLKGATE_X1..X8 are all <= 0.618 ns.
+if {[sizeof_collection [get_lib_cells -quiet */CLKGATETST_X8]] > 0} {
+    set_dont_use [get_lib_cells */CLKGATETST_X8]
+}
+1
+# Multi-corner operating conditions for setup (slow) and hold (fastest available)
+set_operating_conditions     -max $OPCOND_SLOW -max_library $LIB_SLOW_NAME     -min $OPCOND_HOLD -min_library $LIB_HOLD_NAME
 Using operating conditions 'slow' found in library 'NangateOpenCellLibrary_ss0p95v125c'.
-Using operating conditions 'fast' found in library 'NangateOpenCellLibrary_ff1p25v0c'.
+Using operating conditions 'low_temp' found in library 'NangateOpenCellLibrary_ff1p25vn40c'.
 1
 # Apply timing and environmental constraints
 source [file join $SYN_DIR scripts constraints.sdc]
@@ -265,7 +273,8 @@ if {$SYN_MODE eq "max_freq"} {
     compile_ultra -gate_clock -no_autoungroup
     compile_ultra -incremental
 }
-Alib files are up-to-date.
+Analyzing: "/home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db"
+Library analysis succeeded.
 Information: Evaluating DesignWare library utilization. (UISN-27)
 
 ============================================================================
@@ -300,13 +309,13 @@ Information: Updating design information... (UID-85)
    ELAPSED            WORST NEG TOTAL NEG  DESIGN                             MIN DELAY
     TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT            COST   
   --------- --------- --------- --------- --------- ------------------------- ---------
-    0:00:05     369.7      0.25       5.2      24.5                                0.00
-    0:00:05     369.7      0.25       5.2      24.5                                0.00
-    0:00:05     369.7      0.25       5.2      24.5                                0.00
-    0:00:05     369.7      0.25       5.2      24.5                                0.00
+    0:00:03     369.7      0.25       5.2      24.5                                0.00
+    0:00:03     369.7      0.25       5.2      24.5                                0.00
+    0:00:03     369.7      0.25       5.2      24.5                                0.00
+    0:00:03     369.7      0.25       5.2      24.5                                0.00
   Re-synthesis Optimization (Phase 1)
   Re-synthesis Optimization (Phase 2)
-    0:00:06     394.2      0.21       4.8      24.4                                0.00
+    0:00:04     394.2      0.21       4.8      24.4                                0.00
   Global Optimization (Phase 1)
   Global Optimization (Phase 2)
   Global Optimization (Phase 3)
@@ -336,7 +345,7 @@ Information: Updating design information... (UID-85)
   Global Optimization (Phase 27)
   Global Optimization (Phase 28)
   Global Optimization (Phase 29)
-    0:00:06     379.1      0.16       3.2      23.4                                0.00
+    0:00:04     376.1      0.17       2.1      23.4                                0.00
 
 
 
@@ -346,34 +355,34 @@ Information: Updating design information... (UID-85)
    ELAPSED            WORST NEG TOTAL NEG  DESIGN                             MIN DELAY
     TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT            COST   
   --------- --------- --------- --------- --------- ------------------------- ---------
-    0:00:06     379.1      0.16       3.2      23.4                                0.00
-    0:00:06     390.5      0.14       0.7      22.3                                0.00
-    0:00:07     421.9      0.09       0.4      22.0                                0.00
-    0:00:07     421.9      0.09       0.4      22.0                                0.00
-    0:00:07     420.3      0.09       0.4      22.0                                0.00
-    0:00:07     420.3      0.09       0.4      22.0                                0.00
-    0:00:08     422.7      0.08       0.4      22.0                                0.00
-    0:00:08     422.7      0.08       0.4      22.0                                0.00
-    0:00:08     422.7      0.07       0.4      22.0                                0.00
-    0:00:08     422.7      0.07       0.4      22.0                                0.00
-    0:00:09     422.7      0.07       0.4      22.0                                0.00
-    0:00:09     422.7      0.07       0.4      22.0                                0.00
-    0:00:09     423.2      0.06       0.3      22.0                                0.00
+    0:00:04     376.1      0.17       2.1      23.4                                0.00
+    0:00:04     393.7      0.11       0.4      22.0                                0.00
+    0:00:05     407.0      0.04       0.1      22.0                                0.00
+    0:00:05     407.0      0.04       0.1      22.0                                0.00
+    0:00:05     407.0      0.04       0.1      22.0                                0.00
+    0:00:05     407.0      0.04       0.1      22.0                                0.00
+    0:00:05     407.0      0.04       0.1      22.0                                0.00
+    0:00:05     407.0      0.04       0.1      22.0                                0.00
+    0:00:06     403.3      0.02       0.0      22.0                                0.00
+    0:00:06     403.3      0.02       0.0      22.0                                0.00
+    0:00:06     402.7      0.02       0.1      22.0                                0.00
+    0:00:06     402.7      0.02       0.1      22.0                                0.00
+    0:00:06     402.7      0.02       0.1      22.0                                0.00
 
   Beginning Delay Optimization
   ----------------------------
-    0:00:09     423.2      0.06       0.3      22.0                                0.00
-    0:00:09     433.6      0.03       0.1      22.0                                0.00
-    0:00:09     433.6      0.03       0.1      22.0                                0.00
-    0:00:10     433.6      0.03       0.1      22.0                                0.00
-    0:00:10     433.6      0.03       0.1      22.0                                0.00
-    0:00:10     434.1      0.03       0.1      22.0                                0.00
-    0:00:10     434.1      0.03       0.1      22.0                                0.00
-    0:00:11     424.3      0.00       0.0      22.0                                0.00
-    0:00:11     424.3      0.00       0.0      22.0                                0.00
-    0:00:11     424.3      0.00       0.0      22.0                                0.00
-    0:00:11     424.3      0.00       0.0      22.0                                0.00
-    0:00:11     424.3      0.00       0.0      22.0                                0.00
+    0:00:06     402.7      0.02       0.1      22.0                                0.00
+    0:00:07     402.7      0.02       0.1      22.0                                0.00
+    0:00:07     402.7      0.02       0.1      22.0                                0.00
+    0:00:07     402.7      0.02       0.1      22.0                                0.00
+    0:00:07     402.7      0.02       0.1      22.0                                0.00
+    0:00:07     402.7      0.02       0.1      22.0                                0.00
+    0:00:07     402.7      0.02       0.1      22.0                                0.00
+    0:00:07     402.7      0.02       0.1      22.0                                0.00
+    0:00:07     402.7      0.02       0.1      22.0                                0.00
+    0:00:07     402.7      0.02       0.1      22.0                                0.00
+    0:00:07     402.7      0.02       0.1      22.0                                0.00
+    0:00:08     402.7      0.02       0.1      22.0                                0.00
 
 
   Beginning Design Rule Fixing  (max_fanout)
@@ -382,23 +391,23 @@ Information: Updating design information... (UID-85)
    ELAPSED            WORST NEG TOTAL NEG  DESIGN                             MIN DELAY
     TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT            COST   
   --------- --------- --------- --------- --------- ------------------------- ---------
-    0:00:11     424.3      0.00       0.0      22.0                                0.00
-    0:00:11     424.3      0.00       0.0      22.0                                0.00
+    0:00:08     402.7      0.02       0.1      22.0                                0.00
+    0:00:08     402.7      0.02       0.1      22.0                                0.00
   Global Optimization (Phase 30)
   Global Optimization (Phase 31)
   Global Optimization (Phase 32)
-    0:00:11     424.3      0.00       0.0      22.0                                0.00
-    0:00:11     422.7      0.09       0.1      22.0                                0.00
-    0:00:11     392.6      0.08       0.1      22.0                                0.00
-    0:00:11     392.6      0.08       0.1      22.0                                0.00
-    0:00:13     393.7      0.00       0.0      22.0                                0.00
-    0:00:13     393.7      0.00       0.0      22.0                                0.00
+    0:00:08     402.7      0.02       0.1      22.0                                0.00
+    0:00:08     402.7      0.09       0.1      22.0                                0.00
+    0:00:08     388.4      0.08       0.2      22.0                                0.00
+    0:00:08     388.4      0.08       0.2      22.0                                0.00
+    0:00:10     401.7      0.00       0.0      22.0                                0.00
+    0:00:10     402.2      0.00       0.0      22.0                                0.00
 
    ELAPSED            WORST NEG TOTAL NEG  DESIGN                             MIN DELAY
     TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT            COST   
   --------- --------- --------- --------- --------- ------------------------- ---------
-    0:00:13     393.7      0.00       0.0      22.0                                0.00
-    0:00:13     384.1      0.00       0.0      22.0                                0.00
+    0:00:10     402.2      0.00       0.0      22.0                                0.00
+    0:00:10     401.4      0.00       0.0      22.0                                0.00
 
 
   Beginning Area-Recovery Phase  (max_area 0)
@@ -407,15 +416,15 @@ Information: Updating design information... (UID-85)
    ELAPSED            WORST NEG TOTAL NEG  DESIGN                             MIN DELAY
     TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT            COST   
   --------- --------- --------- --------- --------- ------------------------- ---------
-    0:00:14     384.1      0.00       0.0      22.0                                0.00
-    0:00:14     384.1      0.00       0.0      22.0                                0.00
+    0:00:10     399.5      0.01       0.0      22.0                                0.00
+    0:00:10     399.5      0.01       0.0      22.0                                0.00
   Global Optimization (Phase 33)
   Global Optimization (Phase 34)
   Global Optimization (Phase 35)
   Global Optimization (Phase 36)
   Global Optimization (Phase 37)
-    0:00:14     381.2      0.00       0.0      22.0                                0.00
-    0:00:14     381.2      0.00       0.0      22.0                                0.00
+    0:00:10     397.9      0.01       0.0      22.0                                0.00
+    0:00:10     397.9      0.01       0.0      22.0                                0.00
   Global Optimization (Phase 38)
   Global Optimization (Phase 39)
   Global Optimization (Phase 40)
@@ -428,30 +437,29 @@ Information: Updating design information... (UID-85)
   Global Optimization (Phase 47)
   Global Optimization (Phase 48)
   Global Optimization (Phase 49)
-  Global Optimization (Phase 50)
-    0:00:14     378.0      0.00       0.0      22.0                                0.00
-    0:00:14     378.0      0.00       0.0      22.0                                0.00
-    0:00:14     378.0      0.00       0.0      22.0                                0.00
-    0:00:14     378.0      0.00       0.0      22.0                                0.00
-    0:00:14     378.0      0.00       0.0      22.0                                0.00
-    0:00:14     378.0      0.00       0.0      22.0                                0.00
-    0:00:14     378.0      0.00       0.0      22.0                                0.00
-    0:00:14     378.0      0.00       0.0      22.0                                0.00
-    0:00:14     378.0      0.00       0.0      22.0                                0.00
-    0:00:14     378.0      0.00       0.0      22.0                                0.00
-    0:00:14     378.0      0.00       0.0      22.0                                0.00
-    0:00:14     378.0      0.00       0.0      22.0                                0.00
-    0:00:14     378.0      0.00       0.0      22.0                                0.00
-    0:00:14     378.0      0.00       0.0      22.0                                0.00
-    0:00:14     378.0      0.00       0.0      22.0                                0.00
-    0:00:14     378.0      0.00       0.0      22.0                                0.00
-    0:00:14     378.0      0.00       0.0      22.0                                0.00
-    0:00:14     378.0      0.00       0.0      22.0                                0.00
-    0:00:14     378.0      0.00       0.0      22.0                                0.00
-    0:00:14     378.0      0.00       0.0      22.0                                0.00
-    0:00:14     378.0      0.00       0.0      22.0                                0.00
-Loading db file '/home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db'
-Loading db file '/home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ff1p25v0c.db'
+    0:00:11     393.4      0.01       0.0      22.0                                0.00
+    0:00:11     396.3      0.00       0.0      22.0                                0.00
+    0:00:11     396.3      0.00       0.0      22.0                                0.00
+    0:00:11     396.3      0.00       0.0      22.0                                0.00
+    0:00:11     396.3      0.00       0.0      22.0                                0.00
+    0:00:11     396.3      0.00       0.0      22.0                                0.00
+    0:00:11     396.3      0.00       0.0      22.0                                0.00
+    0:00:11     396.3      0.00       0.0      22.0                                0.00
+    0:00:11     396.3      0.00       0.0      22.0                                0.00
+    0:00:11     396.3      0.00       0.0      22.0                                0.00
+    0:00:11     396.3      0.00       0.0      22.0                                0.00
+    0:00:11     396.3      0.00       0.0      22.0                                0.00
+    0:00:11     396.3      0.00       0.0      22.0                                0.00
+    0:00:11     396.3      0.00       0.0      22.0                                0.00
+    0:00:11     396.3      0.00       0.0      22.0                                0.00
+    0:00:11     396.3      0.00       0.0      22.0                                0.00
+    0:00:11     396.3      0.00       0.0      22.0                                0.00
+    0:00:11     396.3      0.00       0.0      22.0                                0.00
+    0:00:11     396.3      0.00       0.0      22.0                                0.00
+    0:00:11     396.3      0.00       0.0      22.0                                0.00
+    0:00:11     396.3      0.00       0.0      22.0                                0.00
+Loading db file '/home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db'
+Loading db file '/home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ff1p25vn40c.db'
 
   Optimization Complete
   ---------------------
@@ -476,8 +484,8 @@ Writing ddc file '/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting
 set_svf -off
 1
 # Generate reports
-report_timing -delay_type max -transition_time -nets -input_pins -capacitance -nosplit -max_paths 10     > [file join $RPT_DIR timing_setup.rpt]
-report_timing -delay_type min -transition_time -nets -input_pins -capacitance -nosplit -max_paths 10     > [file join $RPT_DIR timing_hold.rpt]
+report_timing -delay_type max -slack_lesser_than 100.0 -transition_time -nets -input_pins -capacitance -nosplit -max_paths 10     > [file join $RPT_DIR timing_setup.rpt]
+report_timing -delay_type min -slack_lesser_than 100.0 -transition_time -nets -input_pins -capacitance -nosplit -max_paths 10     > [file join $RPT_DIR timing_hold.rpt]
 report_qor                       > [file join $RPT_DIR qor.rpt]
 report_area -hierarchy -nosplit  > [file join $RPT_DIR area.rpt]
 report_power -hierarchy -nosplit > [file join $RPT_DIR power.rpt]
@@ -492,6 +500,6 @@ exit
 
 Memory usage for main task 174 Mbytes.
 Memory usage for this session 174 Mbytes.
-CPU usage for this session 28 seconds ( 0.01 hours ).
+CPU usage for this session 204 seconds ( 0.06 hours ).
 
 Thank you...

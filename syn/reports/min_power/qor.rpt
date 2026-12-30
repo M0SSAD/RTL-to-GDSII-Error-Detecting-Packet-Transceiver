@@ -3,7 +3,7 @@
 Report : qor
 Design : transceiver_top
 Version: G-2012.06-SP2
-Date   : Sat Dec  8 05:08:49 2018
+Date   : Wed Dec 12 13:15:31 2018
 ****************************************
 
 
@@ -60,10 +60,10 @@ Date   : Sat Dec  8 05:08:49 2018
   Compile CPU Statistics
   -----------------------------------------
   Resource Sharing:                    0.00
-  Logic Optimization:                  0.04
-  Mapping Optimization:                1.00
+  Logic Optimization:                  0.03
+  Mapping Optimization:                0.60
   -----------------------------------------
-  Overall Compile Time:                7.31
-  Overall Compile Wall Clock Time:    27.81
+  Overall Compile Time:                5.10
+  Overall Compile Wall Clock Time:    20.18
 
 1

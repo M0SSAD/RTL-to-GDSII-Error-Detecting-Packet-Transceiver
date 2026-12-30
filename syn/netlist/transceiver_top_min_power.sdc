@@ -1,12 +1,12 @@
 ###################################################################
 
-# Created by write_sdc on Sat Dec 8 05:08:49 2018
+# Created by write_sdc on Wed Dec 12 13:15:31 2018
 
 ###################################################################
 set sdc_version 1.9
 
 set_units -time ns -resistance MOhm -capacitance fF -voltage V -current mA
-set_operating_conditions -max slow -max_library NangateOpenCellLibrary_ss0p95v125c -min fast -min_library NangateOpenCellLibrary_ff1p25v0c
+set_operating_conditions -max slow -max_library NangateOpenCellLibrary_ss0p95v125c -min low_temp -min_library NangateOpenCellLibrary_ff1p25vn40c
 set_max_dynamic_power 0
 set_max_fanout 16 [current_design]
 set_max_transition 0.3 [current_design]

@@ -18,7 +18,7 @@ controlling such use and disclosure.
 
 Build: 2415091
 Hostname: localhost.localdomain (RHEL64)
-Current time: Sat Dec  8 07:28:29 2018
+Current time: Wed Dec 12 13:15:41 2018
 
 Loading db file '/usr/synopsys/Formality/libraries/syn/gtech.db'
 # ==============================================================================
@@ -78,7 +78,7 @@ Reference design set to 'r:/WORK/transceiver_top'
 1
 # Implementation design (Gate-level netlist + Nangate 45nm .db)
 read_db -technology_library [list $LIB_SLOW_DB]
-Loading db file '/home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db'
+Loading db file '/home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db'
 1
 read_verilog -container i -libname WORK $NETLIST
 Loading verilog file '/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/syn/netlist/transceiver_top_max_freq.v'
@@ -115,7 +115,7 @@ Command                 Accepted   Rejected  Unsupported  Unprocessed  Total
 change_names        :          2          0          0          0          2
 environment         :          4          0          0          0          4
 instance_map        :          6          0          0          0          6
-inv_push            :         10          0          0          0         10
+inv_push            :          3          0          0          0          3
 mark                :          4          0          0          0          4
 
 SVF files read:
@@ -135,7 +135,6 @@ Status:  Matching...
  29 Matched primary inputs, black-box outputs    
  0(0) Unmatched reference(implementation) compare points    
  0(0) Unmatched reference(implementation) primary inputs, black-box outputs    
- 0(4) Unmatched reference(implementation) unread points    
 ****************************************************************************************
 
 1
@@ -152,7 +151,6 @@ Implementation design is 'i:/WORK/transceiver_top'
  29 Matched primary inputs, black-box outputs    
  0(0) Unmatched reference(implementation) compare points    
  0(0) Unmatched reference(implementation) primary inputs, black-box outputs    
- 0(4) Unmatched reference(implementation) unread points    
 ****************************************************************************************
 
 Status:  Verifying...
@@ -202,20 +200,32 @@ if {$status} {
     exit 1
 }
 FORMALITY VERIFICATION SUCCEEDED (max_freq)
-exit
+if {[info exists ::env(FM_GUI)] && $::env(FM_GUI) eq "1"} {
+    start_gui
+} else {
+    exit
+}
+Information: Defining new variable 'LIB_LOWTEMP_DB'. (CMD-041)
+Information: Defining new variable 'LIB_LOWTEMP_NAME'. (CMD-041)
 Information: Defining new variable 'OPCOND_FAST'. (CMD-041)
 Information: Defining new variable 'SYN_MODE'. (CMD-041)
 Information: Defining new variable 'dir_name'. (CMD-041)
+Information: Defining new variable 'VM_PDK_DIR'. (CMD-041)
 Information: Defining new variable 'PDK_DIR'. (CMD-041)
 Information: Defining new variable 'status'. (CMD-041)
+Information: Defining new variable 'OPCOND_LOWTEMP'. (CMD-041)
+Information: Defining new variable 'OPCOND_WORSTLOW'. (CMD-041)
 Information: Defining new variable 'LIB_TYP_NAME'. (CMD-041)
 Information: Defining new variable 'LIB_FAST_DB'. (CMD-041)
 Information: Defining new variable 'VERILOG_LIB'. (CMD-041)
 Information: Defining new variable 'RTL_FILES'. (CMD-041)
 Information: Defining new variable 'OPCOND_SLOW'. (CMD-041)
+Information: Defining new variable 'LOCAL_PDK_DIR'. (CMD-041)
 Information: Defining new variable 'DESIGN_NAME'. (CMD-041)
+Information: Defining new variable 'LIB_WORSTLOW_DB'. (CMD-041)
 Information: Defining new variable 'SVF_FILE'. (CMD-041)
 Information: Defining new variable 'NETLIST'. (CMD-041)
+Information: Defining new variable 'LIB_HOLD_DB'. (CMD-041)
 Information: Defining new variable 'LIB_SLOW_NAME'. (CMD-041)
 Information: Defining new variable 'PROJ_ROOT'. (CMD-041)
 Information: Defining new variable 'NLDM_DIR'. (CMD-041)
@@ -223,14 +233,17 @@ Information: Defining new variable 'OPCOND_TYP'. (CMD-041)
 Information: Defining new variable 'SCRIPT_DIR'. (CMD-041)
 Information: Defining new variable 'RPT_DIR'. (CMD-041)
 Information: Defining new variable 'LIB_TYP_DB'. (CMD-041)
+Information: Defining new variable 'LIB_HOLD_NAME'. (CMD-041)
 Information: Defining new variable 'SYN_DIR'. (CMD-041)
 Information: Defining new variable 'LIB_FAST_NAME'. (CMD-041)
 Information: Defining new variable 'hdlin_infer_enumerated_types'. (CMD-041)
+Information: Defining new variable 'LIB_WORSTLOW_NAME'. (CMD-041)
+Information: Defining new variable 'OPCOND_HOLD'. (CMD-041)
 Information: Defining new variable 'LIB_SLOW_DB'. (CMD-041)
 
-Maximum memory usage for this session: 171676 KB
-CPU usage for this session: 8.46 seconds
-Current time: Sat Dec  8 07:28:34 2018
-Elapsed time: 5 seconds
+Maximum memory usage for this session: 268544 KB
+CPU usage for this session: 5.68 seconds
+Current time: Wed Dec 12 13:15:45 2018
+Elapsed time: 4 seconds
 
 Thank you for using Formality (R)!

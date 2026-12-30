@@ -1,0 +1,549 @@
+Command: vcs -sverilog +v2k -timescale=1ns/1ps +neg_tchk -negdelay +define+CLK_PERIOD=1.45 \
+-sdf min:gls_tb.u_dut:sdf/transceiver_top_max_freq.sdf +sdfverbose /home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Verilog/NangateOpenCellLibrary.v \
+netlist/transceiver_top_max_freq.v ../tb/gls_tb.v -o logs/simv_gls_max_freq_min -l \
+logs/gls_compile_max_freq_min.log
+                         Chronologic VCS (TM)
+            Version H-2013.06 -- Wed Dec 12 13:16:50 2018
+               Copyright (c) 1991-2013 by Synopsys Inc.
+                         ALL RIGHTS RESERVED
+
+This program is proprietary and confidential information of Synopsys Inc.
+and may be used and disclosed only as authorized in a license agreement
+controlling such use and disclosure.
+
+Parsing design file '/home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Verilog/NangateOpenCellLibrary.v'
+Parsing design file 'netlist/transceiver_top_max_freq.v'
+Parsing design file '../tb/gls_tb.v'
+Top Level Modules:
+       AND2_X4
+       AND3_X1
+       AND3_X2
+       AND3_X4
+       AND4_X4
+       ANTENNA_X1
+       AOI211_X1
+       AOI211_X2
+       AOI211_X4
+       AOI21_X1
+       AOI21_X2
+       AOI21_X4
+       AOI221_X1
+       AOI221_X2
+       AOI221_X4
+       AOI222_X1
+       AOI222_X2
+       AOI222_X4
+       AOI22_X1
+       AOI22_X2
+       AOI22_X4
+       BUF_X16
+       BUF_X32
+       BUF_X4
+       BUF_X8
+       CLKBUF_X2
+       CLKBUF_X3
+       CLKGATETST_X1
+       CLKGATETST_X2
+       CLKGATETST_X4
+       CLKGATETST_X8
+       CLKGATE_X1
+       CLKGATE_X2
+       CLKGATE_X4
+       CLKGATE_X8
+       DFFRS_X1
+       DFFRS_X2
+       DFFR_X2
+       DFFS_X2
+       DFF_X1
+       DFF_X2
+       DLH_X1
+       DLH_X2
+       DLL_X1
+       DLL_X2
+       FA_X1
+       FILLCELL_X1
+       FILLCELL_X2
+       FILLCELL_X4
+       FILLCELL_X8
+       FILLCELL_X16
+       FILLCELL_X32
+       HA_X1
+       INV_X16
+       INV_X32
+       INV_X4
+       INV_X8
+       LOGIC0_X1
+       LOGIC1_X1
+       NAND2_X4
+       NAND3_X2
+       NAND3_X4
+       NAND4_X4
+       NOR2_X4
+       NOR3_X2
+       NOR3_X4
+       NOR4_X1
+       NOR4_X2
+       NOR4_X4
+       OAI211_X1
+       OAI211_X2
+       OAI211_X4
+       OAI21_X2
+       OAI21_X4
+       OAI221_X1
+       OAI221_X2
+       OAI221_X4
+       OAI222_X1
+       OAI222_X2
+       OAI222_X4
+       OAI22_X1
+       OAI22_X2
+       OAI22_X4
+       OAI33_X1
+       OR2_X1
+       OR2_X4
+       OR3_X1
+       OR3_X2
+       OR3_X4
+       OR4_X1
+       OR4_X2
+       OR4_X4
+       SDFFRS_X1
+       SDFFRS_X2
+       SDFFR_X1
+       SDFFR_X2
+       SDFFS_X1
+       SDFFS_X2
+       SDFF_X1
+       SDFF_X2
+       TBUF_X1
+       TBUF_X16
+       TBUF_X2
+       TBUF_X4
+       TBUF_X8
+       TINV_X1
+       TLAT_X1
+       XOR2_X2
+       gls_tb
+TimeScale is 1 ns / 1 ps
+
+Warning-[TFIPC] Too few instance port connections
+  The following instance has fewer port connections than the module definition
+  "netlist/transceiver_top_max_freq.v", 44: DFFR_X1 state_reg_0_( .D 
+  (next_state_0_),  .CK (clk),  .RN (rst_n),  .QN (n2));
+  
+
+
+Warning-[TFIPC] Too few instance port connections
+  The following instance has fewer port connections than the module definition
+  "netlist/transceiver_top_max_freq.v", 45: DFFS_X1 state_reg_1_( .D (n1),  
+  .CK (clk),  .SN (rst_n),  .QN (state_1_));
+  
+
+
+Warning-[TFIPC] Too few instance port connections
+  The following instance has fewer port connections than the module definition
+  "netlist/transceiver_top_max_freq.v", 190: DFFR_X1 S_reg_3_( .D 
+  (input_s[3]),  .CK (clk),  .RN (rst_n),  .QN (n49));
+  
+
+
+Warning-[TFIPC] Too few instance port connections
+  The following instance has fewer port connections than the module definition
+  "netlist/transceiver_top_max_freq.v", 191: DFFR_X1 S_reg_2_( .D 
+  (input_s[2]),  .CK (clk),  .RN (rst_n),  .QN (n48));
+  
+
+
+Warning-[TFIPC] Too few instance port connections
+  The following instance has fewer port connections than the module definition
+  "netlist/transceiver_top_max_freq.v", 192: DFFR_X1 S_reg_1_( .D 
+  (input_s[1]),  .CK (clk),  .RN (rst_n),  .QN (n47));
+  
+
+
+Warning-[TFIPC] Too few instance port connections
+  The following instance has fewer port connections than the module definition
+  "netlist/transceiver_top_max_freq.v", 193: DFFR_X1 S_reg_0_( .D 
+  (input_s[0]),  .CK (clk),  .RN (rst_n),  .QN (n46));
+  
+
+
+Warning-[TFIPC] Too few instance port connections
+  The following instance has fewer port connections than the module definition
+  "netlist/transceiver_top_max_freq.v", 214: DFFR_X1 data_in_reg_3_( .D 
+  (rx_link_in[3]),  .CK (clk),  .RN (rst_n),  .Q (data_in[3]));
+  
+
+
+Warning-[TFIPC] Too few instance port connections
+  The following instance has fewer port connections than the module definition
+  "netlist/transceiver_top_max_freq.v", 216: DFFR_X1 data_in_reg_2_( .D 
+  (rx_link_in[2]),  .CK (clk),  .RN (rst_n),  .Q (data_in[2]));
+  
+
+
+Warning-[TFIPC] Too few instance port connections
+  The following instance has fewer port connections than the module definition
+  "netlist/transceiver_top_max_freq.v", 218: DFFR_X1 data_in_reg_1_( .D 
+  (rx_link_in[1]),  .CK (clk),  .RN (rst_n),  .Q (data_in[1]));
+  
+
+
+Warning-[TFIPC] Too few instance port connections
+  The following instance has fewer port connections than the module definition
+  "netlist/transceiver_top_max_freq.v", 220: DFFR_X1 data_in_reg_0_( .D 
+  (rx_link_in[0]),  .CK (clk),  .RN (rst_n),  .Q (data_in[0]));
+  
+
+
+   ***   $sdf_annotate() version 1.2R
+   ***    SDF file: "sdf/transceiver_top_max_freq.sdf"
+   ***    Annotation scope: gls_tb.u_dut
+   ***    MTM selection: "MINIMUM"
+   ***    No SCALE FACTORS argument specified
+   ***    No SCALE TYPE argument specified
+   ***    SCALE FACTORS defaulted to "1.0:1.0:1.0":
+   ***    SCALE TYPE defaulted to: "FROM_MTM"
+   ***    Turnoff delay: "FROM_FILE"
+   ***    Approximation (mipd) policy: "MAXIMUM"
+
+   ***    SDF annotation begin: Wed Dec 12 13:16:57 2018
+
+
+SDF Info: +pulse_r/100, +pulse_e/100 in effect
+
+Warning-[SDFCOM_NL] Negative Limit Not Allowed
+sdf/transceiver_top_max_freq.sdf, 1203
+module: DFFR_X1, "instance: gls_tb.u_dut.u_rx.fsm.data_in_reg_10_"
+  SDF Warning: $recovery/$removal timing checks does not support negative 
+  values.
+  Please use $recrem timing check instead.
+
+
+Warning-[SDFCOM_NL] Negative Limit Not Allowed
+sdf/transceiver_top_max_freq.sdf, 1229
+module: DFFS_X1, "instance: gls_tb.u_dut.u_rx.fsm.cs_reg_0_"
+  SDF Warning: $recovery/$removal timing checks does not support negative 
+  values.
+  Please use $recrem timing check instead.
+
+
+Warning-[SDFCOM_NL] Negative Limit Not Allowed
+sdf/transceiver_top_max_freq.sdf, 1255
+module: DFFS_X1, "instance: gls_tb.u_dut.u_rx.fsm.cs_reg_1_"
+  SDF Warning: $recovery/$removal timing checks does not support negative 
+  values.
+  Please use $recrem timing check instead.
+
+
+Warning-[SDFCOM_NL] Negative Limit Not Allowed
+sdf/transceiver_top_max_freq.sdf, 1281
+module: DFFR_X1, "instance: gls_tb.u_dut.u_rx.fsm.data_in_reg_0_"
+  SDF Warning: $recovery/$removal timing checks does not support negative 
+  values.
+  Please use $recrem timing check instead.
+
+
+Warning-[SDFCOM_NL] Negative Limit Not Allowed
+sdf/transceiver_top_max_freq.sdf, 1307
+module: DFFR_X1, "instance: gls_tb.u_dut.u_rx.fsm.data_in_reg_1_"
+  SDF Warning: $recovery/$removal timing checks does not support negative 
+  values.
+  Please use $recrem timing check instead.
+
+
+Warning-[SDFCOM_NL] Negative Limit Not Allowed
+sdf/transceiver_top_max_freq.sdf, 1333
+module: DFFR_X1, "instance: gls_tb.u_dut.u_rx.fsm.data_in_reg_2_"
+  SDF Warning: $recovery/$removal timing checks does not support negative 
+  values.
+  Please use $recrem timing check instead.
+
+
+Warning-[SDFCOM_NL] Negative Limit Not Allowed
+sdf/transceiver_top_max_freq.sdf, 1359
+module: DFFR_X1, "instance: gls_tb.u_dut.u_rx.fsm.data_in_reg_3_"
+  SDF Warning: $recovery/$removal timing checks does not support negative 
+  values.
+  Please use $recrem timing check instead.
+
+
+Warning-[SDFCOM_NL] Negative Limit Not Allowed
+sdf/transceiver_top_max_freq.sdf, 1385
+module: DFFR_X1, "instance: gls_tb.u_dut.u_rx.fsm.data_in_reg_4_"
+  SDF Warning: $recovery/$removal timing checks does not support negative 
+  values.
+  Please use $recrem timing check instead.
+
+
+Warning-[SDFCOM_NL] Negative Limit Not Allowed
+sdf/transceiver_top_max_freq.sdf, 1411
+module: DFFR_X1, "instance: gls_tb.u_dut.u_rx.fsm.data_in_reg_5_"
+  SDF Warning: $recovery/$removal timing checks does not support negative 
+  values.
+  Please use $recrem timing check instead.
+
+
+Warning-[SDFCOM_NL] Negative Limit Not Allowed
+sdf/transceiver_top_max_freq.sdf, 1437
+module: DFFR_X1, "instance: gls_tb.u_dut.u_rx.fsm.data_in_reg_6_"
+  SDF Warning: $recovery/$removal timing checks does not support negative 
+  values.
+  Please use $recrem timing check instead.
+
+
+Warning-[SDFCOM_NL] Negative Limit Not Allowed
+sdf/transceiver_top_max_freq.sdf, 1463
+module: DFFR_X1, "instance: gls_tb.u_dut.u_rx.fsm.data_in_reg_7_"
+  SDF Warning: $recovery/$removal timing checks does not support negative 
+  values.
+  Please use $recrem timing check instead.
+
+
+Warning-[SDFCOM_NL] Negative Limit Not Allowed
+sdf/transceiver_top_max_freq.sdf, 1489
+module: DFFR_X1, "instance: gls_tb.u_dut.u_rx.fsm.data_in_reg_8_"
+  SDF Warning: $recovery/$removal timing checks does not support negative 
+  values.
+  Please use $recrem timing check instead.
+
+
+Warning-[SDFCOM_NL] Negative Limit Not Allowed
+sdf/transceiver_top_max_freq.sdf, 1515
+module: DFFR_X1, "instance: gls_tb.u_dut.u_rx.fsm.data_in_reg_9_"
+  SDF Warning: $recovery/$removal timing checks does not support negative 
+  values.
+  Please use $recrem timing check instead.
+
+
+Warning-[SDFCOM_NL] Negative Limit Not Allowed
+sdf/transceiver_top_max_freq.sdf, 1541
+module: DFFR_X1, "instance: gls_tb.u_dut.u_rx.fsm.data_in_reg_11_"
+  SDF Warning: $recovery/$removal timing checks does not support negative 
+  values.
+  Please use $recrem timing check instead.
+
+
+Warning-[SDFCOM_NL] Negative Limit Not Allowed
+sdf/transceiver_top_max_freq.sdf, 1567
+module: DFFR_X1, "instance: gls_tb.u_dut.u_rx.fsm.data_in_reg_12_"
+  SDF Warning: $recovery/$removal timing checks does not support negative 
+  values.
+  Please use $recrem timing check instead.
+
+
+Warning-[SDFCOM_NL] Negative Limit Not Allowed
+sdf/transceiver_top_max_freq.sdf, 1593
+module: DFFR_X1, "instance: gls_tb.u_dut.u_rx.fsm.data_in_reg_13_"
+  SDF Warning: $recovery/$removal timing checks does not support negative 
+  values.
+  Please use $recrem timing check instead.
+
+
+Warning-[SDFCOM_NL] Negative Limit Not Allowed
+sdf/transceiver_top_max_freq.sdf, 1619
+module: DFFR_X1, "instance: gls_tb.u_dut.u_rx.fsm.data_in_reg_14_"
+  SDF Warning: $recovery/$removal timing checks does not support negative 
+  values.
+  Please use $recrem timing check instead.
+
+
+Warning-[SDFCOM_NL] Negative Limit Not Allowed
+sdf/transceiver_top_max_freq.sdf, 1645
+module: DFFR_X1, "instance: gls_tb.u_dut.u_rx.fsm.S_reg_0_"
+  SDF Warning: $recovery/$removal timing checks does not support negative 
+  values.
+  Please use $recrem timing check instead.
+
+
+Warning-[SDFCOM_NL] Negative Limit Not Allowed
+sdf/transceiver_top_max_freq.sdf, 1671
+module: DFFR_X1, "instance: gls_tb.u_dut.u_rx.fsm.S_reg_1_"
+  SDF Warning: $recovery/$removal timing checks does not support negative 
+  values.
+  Please use $recrem timing check instead.
+
+
+Warning-[SDFCOM_NL] Negative Limit Not Allowed
+sdf/transceiver_top_max_freq.sdf, 1697
+module: DFFR_X1, "instance: gls_tb.u_dut.u_rx.fsm.S_reg_2_"
+  SDF Warning: $recovery/$removal timing checks does not support negative 
+  values.
+  Please use $recrem timing check instead.
+
+
+Warning-[SDFCOM_NL] Negative Limit Not Allowed
+sdf/transceiver_top_max_freq.sdf, 1723
+module: DFFR_X1, "instance: gls_tb.u_dut.u_rx.fsm.S_reg_3_"
+  SDF Warning: $recovery/$removal timing checks does not support negative 
+  values.
+  Please use $recrem timing check instead.
+
+
+Warning-[SDFCOM_NL] Negative Limit Not Allowed
+sdf/transceiver_top_max_freq.sdf, 2458
+module: DFFR_X1, "instance: gls_tb.u_dut.u_tx.tx_controller.input_parity_reg_0_"
+  SDF Warning: $recovery/$removal timing checks does not support negative 
+  values.
+  Please use $recrem timing check instead.
+
+
+Warning-[SDFCOM_NL] Negative Limit Not Allowed
+sdf/transceiver_top_max_freq.sdf, 2484
+module: DFFR_X1, "instance: gls_tb.u_dut.u_tx.tx_controller.input_parity_reg_1_"
+  SDF Warning: $recovery/$removal timing checks does not support negative 
+  values.
+  Please use $recrem timing check instead.
+
+
+Warning-[SDFCOM_NL] Negative Limit Not Allowed
+sdf/transceiver_top_max_freq.sdf, 2510
+module: DFFR_X1, "instance: gls_tb.u_dut.u_tx.tx_controller.input_parity_reg_2_"
+  SDF Warning: $recovery/$removal timing checks does not support negative 
+  values.
+  Please use $recrem timing check instead.
+
+
+Warning-[SDFCOM_NL] Negative Limit Not Allowed
+sdf/transceiver_top_max_freq.sdf, 2536
+module: DFFR_X1, "instance: gls_tb.u_dut.u_tx.tx_controller.input_parity_reg_3_"
+  SDF Warning: $recovery/$removal timing checks does not support negative 
+  values.
+  Please use $recrem timing check instead.
+
+
+Warning-[SDFCOM_NL] Negative Limit Not Allowed
+sdf/transceiver_top_max_freq.sdf, 2562
+module: DFFR_X1, "instance: gls_tb.u_dut.u_tx.tx_controller.data_input_reg_0_"
+  SDF Warning: $recovery/$removal timing checks does not support negative 
+  values.
+  Please use $recrem timing check instead.
+
+
+Warning-[SDFCOM_NL] Negative Limit Not Allowed
+sdf/transceiver_top_max_freq.sdf, 2588
+module: DFFR_X1, "instance: gls_tb.u_dut.u_tx.tx_controller.data_input_reg_1_"
+  SDF Warning: $recovery/$removal timing checks does not support negative 
+  values.
+  Please use $recrem timing check instead.
+
+
+Warning-[SDFCOM_NL] Negative Limit Not Allowed
+sdf/transceiver_top_max_freq.sdf, 2614
+module: DFFR_X1, "instance: gls_tb.u_dut.u_tx.tx_controller.data_input_reg_2_"
+  SDF Warning: $recovery/$removal timing checks does not support negative 
+  values.
+  Please use $recrem timing check instead.
+
+
+Warning-[SDFCOM_NL] Negative Limit Not Allowed
+sdf/transceiver_top_max_freq.sdf, 2640
+module: DFFR_X1, "instance: gls_tb.u_dut.u_tx.tx_controller.data_input_reg_3_"
+  SDF Warning: $recovery/$removal timing checks does not support negative 
+  values.
+  Please use $recrem timing check instead.
+
+
+Warning-[SDFCOM_NL] Negative Limit Not Allowed
+sdf/transceiver_top_max_freq.sdf, 2666
+module: DFFR_X1, "instance: gls_tb.u_dut.u_tx.tx_controller.data_input_reg_4_"
+  SDF Warning: $recovery/$removal timing checks does not support negative 
+  values.
+  Please use $recrem timing check instead.
+
+
+Warning-[SDFCOM_NL] Negative Limit Not Allowed
+sdf/transceiver_top_max_freq.sdf, 2692
+module: DFFR_X1, "instance: gls_tb.u_dut.u_tx.tx_controller.data_input_reg_5_"
+  SDF Warning: $recovery/$removal timing checks does not support negative 
+  values.
+  Please use $recrem timing check instead.
+
+
+Warning-[SDFCOM_NL] Negative Limit Not Allowed
+sdf/transceiver_top_max_freq.sdf, 2718
+module: DFFR_X1, "instance: gls_tb.u_dut.u_tx.tx_controller.data_input_reg_6_"
+  SDF Warning: $recovery/$removal timing checks does not support negative 
+  values.
+  Please use $recrem timing check instead.
+
+
+Warning-[SDFCOM_NL] Negative Limit Not Allowed
+sdf/transceiver_top_max_freq.sdf, 2744
+module: DFFR_X1, "instance: gls_tb.u_dut.u_tx.tx_controller.data_input_reg_7_"
+  SDF Warning: $recovery/$removal timing checks does not support negative 
+  values.
+  Please use $recrem timing check instead.
+
+
+Warning-[SDFCOM_NL] Negative Limit Not Allowed
+sdf/transceiver_top_max_freq.sdf, 2770
+module: DFFR_X1, "instance: gls_tb.u_dut.u_tx.tx_controller.data_input_reg_8_"
+  SDF Warning: $recovery/$removal timing checks does not support negative 
+  values.
+  Please use $recrem timing check instead.
+
+
+Warning-[SDFCOM_NL] Negative Limit Not Allowed
+sdf/transceiver_top_max_freq.sdf, 2796
+module: DFFR_X1, "instance: gls_tb.u_dut.u_tx.tx_controller.data_input_reg_9_"
+  SDF Warning: $recovery/$removal timing checks does not support negative 
+  values.
+  Please use $recrem timing check instead.
+
+
+Warning-[SDFCOM_NL] Negative Limit Not Allowed
+sdf/transceiver_top_max_freq.sdf, 2822
+module: DFFR_X1, "instance: gls_tb.u_dut.u_tx.tx_controller.data_input_reg_10_"
+  SDF Warning: $recovery/$removal timing checks does not support negative 
+  values.
+  Please use $recrem timing check instead.
+
+
+Warning-[SDFCOM_NL] Negative Limit Not Allowed
+sdf/transceiver_top_max_freq.sdf, 2848
+module: DFFS_X1, "instance: gls_tb.u_dut.u_tx.tx_controller.state_reg_1_"
+  SDF Warning: $recovery/$removal timing checks does not support negative 
+  values.
+  Please use $recrem timing check instead.
+
+
+Warning-[SDFCOM_NL] Negative Limit Not Allowed
+sdf/transceiver_top_max_freq.sdf, 2874
+module: DFFR_X1, "instance: gls_tb.u_dut.u_tx.tx_controller.state_reg_0_"
+  SDF Warning: $recovery/$removal timing checks does not support negative 
+  values.
+  Please use $recrem timing check instead.
+
+
+          Total errors: 0
+          Total warnings: 38
+   ***    SDF annotation completed: Wed Dec 12 13:16:57 2018
+
+
+Notice: Ports coerced to inout, use -notice for details
+Starting vcs inline pass...
+144 modules and 30 UDPs read.
+	However, due to incremental compilation, only 1 module needs to be compiled.
+recompiling module SdfDummyMod because:
+	This module or some inlined child module(s) has/have been modified.
+make[2]: Entering directory `/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/syn/csrc' \
+
+ld -r -m elf_i386 -o pre_vcsobj_0_1.o --whole-archive pre_vcsobj_0_1.a --no-whole-archive \
+
+ld -r -m elf_i386 -o pre_vcsobj_1_1.o --whole-archive pre_vcsobj_1_1.a --no-whole-archive \
+
+if [ -x ../logs/simv_gls_max_freq_min ]; then chmod -x ../logs/simv_gls_max_freq_min; \
+fi
+g++  -o ../logs/simv_gls_max_freq_min  -melf_i386 -m32    -Wl,-whole-archive    -Wl,-no-whole-archive \
+_vcsobj_1_1.o  5NrI_d.o 5NrIB_d.o SIM_l.o    pre_vcsobj_0_1.o pre_vcsobj_1_1.o  rmapats_mop.o \
+rmapats.o       /usr/synopsys/H-2013.06/linux/lib/libzerosoft_rt_stubs.so /usr/synopsys/H-2013.06/linux/lib/libvirsim.so \
+/usr/synopsys/H-2013.06/linux/lib/librterrorinf.so /usr/synopsys/H-2013.06/linux/lib/libsnpsmalloc.so \
+/usr/synopsys/H-2013.06/linux/lib/libvcsnew.so /usr/synopsys/H-2013.06/linux/lib/libvcsucli.so \
+/usr/synopsys/H-2013.06/linux/lib/libuclinative.so           /usr/synopsys/H-2013.06/linux/lib/vcs_save_restore_new.o \
+/usr/synopsys/H-2013.06/linux/lib/ctype-stubs_32.a -ldl  -lc -lm -lpthread -ldl  \
+
+../logs/simv_gls_max_freq_min up to date
+make[2]: Leaving directory `/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/syn/csrc' \
+
+CPU time: 4.251 seconds to compile + 3.351 seconds to elab + .467 seconds to link

@@ -1,9 +1,9 @@
-Command: vcs -sverilog +v2k -timescale=1ns/1ps +neg_tchk -negdelay -sdf max:gls_tb.u_dut:sdf/transceiver_top_min_power.sdf \
-+sdfverbose ../../standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Verilog/NangateOpenCellLibrary.v \
-netlist/transceiver_top_min_power.v ../tb/gls_tb.v -o logs/simv_gls_min_power -l \
-logs/gls_compile_min_power.log
+Command: vcs -sverilog +v2k -timescale=1ns/1ps +neg_tchk -negdelay +define+CLK_PERIOD=1.45 \
+-sdf max:gls_tb.u_dut:sdf/transceiver_top_min_power.sdf +sdfverbose /home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Verilog/NangateOpenCellLibrary.v \
+netlist/transceiver_top_min_power.v ../tb/gls_tb.v -o logs/simv_gls_min_power_max \
+-l logs/gls_compile_min_power_max.log
                          Chronologic VCS (TM)
-            Version H-2013.06 -- Sat Dec  8 06:14:20 2018
+            Version H-2013.06 -- Wed Dec 12 13:17:16 2018
                Copyright (c) 1991-2013 by Synopsys Inc.
                          ALL RIGHTS RESERVED
 
@@ -11,7 +11,7 @@ This program is proprietary and confidential information of Synopsys Inc.
 and may be used and disclosed only as authorized in a license agreement
 controlling such use and disclosure.
 
-Parsing design file '../../standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Verilog/NangateOpenCellLibrary.v'
+Parsing design file '/home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Verilog/NangateOpenCellLibrary.v'
 Parsing design file 'netlist/transceiver_top_min_power.v'
 Parsing design file '../tb/gls_tb.v'
 Top Level Modules:
@@ -336,7 +336,7 @@ Warning-[TFIPC] Too few instance port connections
    ***    Turnoff delay: "FROM_FILE"
    ***    Approximation (mipd) policy: "MAXIMUM"
 
-   ***    SDF annotation begin: Sat Dec  8 06:14:29 2018
+   ***    SDF annotation begin: Wed Dec 12 13:17:23 2018
 
 
 SDF Info: +pulse_r/100, +pulse_e/100 in effect
@@ -647,13 +647,13 @@ module: DFFS_X1, "instance: gls_tb.u_dut.u_tx.tx_controller.state_reg_1_"
 
           Total errors: 0
           Total warnings: 38
-   ***    SDF annotation completed: Sat Dec  8 06:14:29 2018
+   ***    SDF annotation completed: Wed Dec 12 13:17:23 2018
 
 
 Notice: Ports coerced to inout, use -notice for details
 Starting vcs inline pass...
 145 modules and 30 UDPs read.
-	However, due to incremental compilation, only 19 modules need to be compiled.
+	However, due to incremental compilation, only 22 modules need to be compiled.
 recompiling module SdfDummyMod because:
 	This module or some inlined child module(s) has/have been modified.
 recompiling module AND2_X2 because:
@@ -662,23 +662,29 @@ recompiling module AND2_X4 because:
 	This module or some inlined child module(s) has/have been modified.
 recompiling module AND3_X1 because:
 	This module or some inlined child module(s) has/have been modified.
-recompiling module AND3_X2 because:
-	This module or some inlined child module(s) has/have been modified.
 recompiling module AND4_X1 because:
 	This module or some inlined child module(s) has/have been modified.
 recompiling module AOI21_X1 because:
 	This module or some inlined child module(s) has/have been modified.
 recompiling module BUF_X1 because:
 	This module or some inlined child module(s) has/have been modified.
-recompiling module CLKBUF_X1 because:
+recompiling module BUF_X2 because:
 	This module or some inlined child module(s) has/have been modified.
 recompiling module CLKGATETST_X1 because:
 	This module or some inlined child module(s) has/have been modified.
 recompiling module MUX2_X1 because:
 	This module or some inlined child module(s) has/have been modified.
+recompiling module MUX2_X2 because:
+	This module or some inlined child module(s) has/have been modified.
+recompiling module NAND4_X2 because:
+	This module or some inlined child module(s) has/have been modified.
 recompiling module NOR2_X2 because:
 	This module or some inlined child module(s) has/have been modified.
 recompiling module NOR2_X4 because:
+	This module or some inlined child module(s) has/have been modified.
+recompiling module OAI21_X1 because:
+	This module or some inlined child module(s) has/have been modified.
+recompiling module OR2_X1 because:
 	This module or some inlined child module(s) has/have been modified.
 recompiling module parity_generator because:
 	This module or some inlined child module(s) has/have been modified.
@@ -686,28 +692,28 @@ recompiling module SNPS_CLOCK_GATE_HIGH_tx_fsm because:
 	Generated file (IXI9_1) not found, or not incremental.
 recompiling module tx_fsm because:
 	This module or some inlined child module(s) has/have been modified.
-recompiling module parity_checker because:
-	This module or some inlined child module(s) has/have been modified.
 recompiling module rx_fsm because:
 	This module or some inlined child module(s) has/have been modified.
 recompiling module transceiver_top because:
 	This module or some inlined child module(s) has/have been modified.
-All of 19 modules done
-make[1]: Entering directory `/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/syn/csrc' \
+recompiling module gls_tb because:
+	Cross module references have been changed, added or deleted.
+All of 22 modules done
+make[2]: Entering directory `/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/syn/csrc' \
 
 ld -r -m elf_i386 -o pre_vcsobj_0_1.o --whole-archive pre_vcsobj_0_1.a --no-whole-archive \
 
-if [ -x ../logs/simv_gls_min_power ]; then chmod -x ../logs/simv_gls_min_power; fi \
+if [ -x ../logs/simv_gls_min_power_max ]; then chmod -x ../logs/simv_gls_min_power_max; \
+fi
+g++  -o ../logs/simv_gls_min_power_max  -melf_i386 -m32    -Wl,-whole-archive    \
+-Wl,-no-whole-archive  _vcsobj_1_1.o  5NrI_d.o 5NrIB_d.o SIM_l.o    pre_vcsobj_0_1.o \
+rmapats_mop.o rmapats.o       /usr/synopsys/H-2013.06/linux/lib/libzerosoft_rt_stubs.so \
+/usr/synopsys/H-2013.06/linux/lib/libvirsim.so /usr/synopsys/H-2013.06/linux/lib/librterrorinf.so \
+/usr/synopsys/H-2013.06/linux/lib/libsnpsmalloc.so     /usr/synopsys/H-2013.06/linux/lib/libvcsnew.so \
+/usr/synopsys/H-2013.06/linux/lib/libvcsucli.so /usr/synopsys/H-2013.06/linux/lib/libuclinative.so \
+/usr/synopsys/H-2013.06/linux/lib/vcs_save_restore_new.o /usr/synopsys/H-2013.06/linux/lib/ctype-stubs_32.a \
+-ldl  -lc -lm -lpthread -ldl 
+../logs/simv_gls_min_power_max up to date
+make[2]: Leaving directory `/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/syn/csrc' \
 
-g++  -o ../logs/simv_gls_min_power  -melf_i386 -m32    -Wl,-whole-archive    -Wl,-no-whole-archive \
-_vcsobj_1_1.o  5NrI_d.o 5NrIB_d.o SIM_l.o    pre_vcsobj_0_1.o  rmapats_mop.o rmapats.o \
-/usr/synopsys/H-2013.06/linux/lib/libzerosoft_rt_stubs.so /usr/synopsys/H-2013.06/linux/lib/libvirsim.so \
-/usr/synopsys/H-2013.06/linux/lib/librterrorinf.so /usr/synopsys/H-2013.06/linux/lib/libsnpsmalloc.so \
-/usr/synopsys/H-2013.06/linux/lib/libvcsnew.so /usr/synopsys/H-2013.06/linux/lib/libvcsucli.so \
-/usr/synopsys/H-2013.06/linux/lib/libuclinative.so           /usr/synopsys/H-2013.06/linux/lib/vcs_save_restore_new.o \
-/usr/synopsys/H-2013.06/linux/lib/ctype-stubs_32.a -ldl  -lc -lm -lpthread -ldl  \
-
-../logs/simv_gls_min_power up to date
-make[1]: Leaving directory `/home/ahesham/ASIC_Course_Project/RTL-to-GDSII-Error-Detecting-Packet-Transceiver/syn/csrc' \
-
-CPU time: 6.627 seconds to compile + 5.231 seconds to elab + .705 seconds to link
+CPU time: 4.567 seconds to compile + 3.351 seconds to elab + .462 seconds to link

@@ -8,13 +8,13 @@ Report : power
         -analysis_effort low
 Design : transceiver_top
 Version: G-2012.06-SP2
-Date   : Sat Dec  8 05:08:49 2018
+Date   : Wed Dec 12 13:15:31 2018
 ****************************************
 
 
 Library(s) Used:
 
-    NangateOpenCellLibrary_ss0p95v125c (File: /home/ahesham/ASIC_Course_Project/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db)
+    NangateOpenCellLibrary_ss0p95v125c (File: /home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db)
 
 
 Operating Conditions: slow   Library: NangateOpenCellLibrary_ss0p95v125c

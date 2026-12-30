@@ -5,12 +5,13 @@ Report : timing
         -delay max
         -input_pins
         -nets
+        -slack_lesser_than 100.00
         -max_paths 10
         -transition_time
         -capacitance
 Design : transceiver_top
 Version: G-2012.06-SP2
-Date   : Sat Dec  8 05:08:49 2018
+Date   : Wed Dec 12 13:15:31 2018
 ****************************************
 
 Operating Conditions: slow   Library: NangateOpenCellLibrary_ss0p95v125c

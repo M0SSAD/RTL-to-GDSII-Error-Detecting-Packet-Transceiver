@@ -1,5 +1,7 @@
-Corner     SetupWNS(ns)   HoldWNS(ns)    Violations    
-------------------------------------------------------
-slow       0.0102         0.2025         PASS          
-typical    0.5462         0.0990         PASS          
-fast       0.6432         0.0472         PASS          
+Corner      SetupWNS(ns)   HoldWNS(ns)    Status        
+-------------------------------------------------------
+slow        0.0050         0.2025         DRC_VIOL      
+worst_low   0.5353         0.0885         DRC_VIOL      
+typical     0.5345         0.0990         DRC_VIOL      
+fast        0.6348         0.0472         DRC_VIOL      
+low_temp    0.6599         0.0309         DRC_VIOL      
